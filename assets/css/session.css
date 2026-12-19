@@ -150,7 +150,6 @@
   max-width: 330px;
 }
 
-.demo-guide,
 .demo-selector {
   display: flex;
   align-items: center;
@@ -160,36 +159,6 @@
   background: var(--clr-surface);
   border-bottom: 1px solid var(--clr-border);
 }
-
-.demo-guide {
-  padding-top: var(--sp-3);
-  padding-bottom: var(--sp-3);
-}
-
-.demo-guide__step {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-xs);
-  color: var(--clr-text-3);
-}
-
-.demo-guide__badge {
-  width: 18px;
-  height: 18px;
-  border-radius: var(--radius-full);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--clr-accent-lt);
-  color: var(--clr-accent);
-  border: 1px solid rgba(26,107,92,0.25);
-  font-family: var(--font-mono);
-  font-size: 9px;
-  font-weight: 700;
-}
-
-.demo-guide__arrow { color: var(--clr-border); }
 
 .demo-pill {
   padding: var(--sp-2) var(--sp-4);
@@ -767,13 +736,10 @@
 @media (max-width: 768px) {
   .learning-overview,
   .stage-intro,
-  .demo-guide,
   .demo-selector {
     padding-left: var(--sp-5);
     padding-right: var(--sp-5);
   }
-
-  .demo-guide__arrow { display: none; }
 
   /* A pill reads as one tap target, so its label stays on one line. Session
      01 groups its pills under a label: the label sits in a column of its own
