@@ -96,7 +96,7 @@ t = p.total()`,
       },
       {
         title: 'The class body runs, then <code>Point</code> gets its name',
-        desc: 'The order matters, and it is the opposite of what most people guess. Python runs the indented body first, which creates the two <strong>function objects</strong> and collects them in a fresh namespace. Only when the body finishes does Python build the <strong>class object</strong> and bind the name <code>Point</code> to it. There\'s no moment where you can see a half-built <code>Point</code>.',
+        desc: 'Python runs the indented body first. That creates the two <strong>function objects</strong> and collects them in a fresh namespace. Only when the body finishes does Python build the <strong>class object</strong> and bind the name <code>Point</code> to it.',
         lines: [1, 2, 3, 4, 6, 7],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -138,7 +138,7 @@ t = p.total()`,
       },
       {
         title: '<code>self.x = x</code> writes into the instance <code>__dict__</code>',
-        desc: 'This isn\'t a local that stays on the instance. It stores a reference in the instance\'s attribute mapping. <code>self</code> still points at the same object, and the class is unchanged.',
+        desc: 'This doesn\'t make a new local variable. It stores a reference in the instance\'s <code>__dict__</code>. The class is unchanged.',
         lines: [3],
         memory: {
           frames: [
@@ -164,7 +164,7 @@ t = p.total()`,
       },
       {
         title: '<code>self.y = y</code>: data on the instance, behaviour on the class',
-        desc: 'The instance now holds <code>x</code> and <code>y</code>. The methods stay on the class. That split is the mental model in one line. <code>type(p)</code> is still <code>Point</code>, through <code>__class__</code>.',
+        desc: 'The instance now holds <code>x</code> and <code>y</code>. The methods stay on the class. <code>type(p)</code> is still <code>Point</code>, through <code>__class__</code>.',
         lines: [4],
         memory: {
           frames: [
@@ -216,7 +216,7 @@ t = p.total()`,
       },
       {
         title: '<code>p.total()</code>: the method reads back out of the instance',
-        desc: 'This is why <code>x</code> and <code>y</code> were stored on the instance. The function lives on <code>Point</code>, but its <code>self</code> is <em>this</em> point, so <code>self.x</code> and <code>self.y</code> reach into <em>this</em> instance dict and find <code>3</code> and <code>4</code>. Change the point and the same shared function returns a different answer.',
+        desc: 'The function lives on <code>Point</code>, but its <code>self</code> is <em>this</em> point. So <code>self.x</code> and <code>self.y</code> read <code>3</code> and <code>4</code> from this instance\'s dict. Another point would get a different answer from the same function.',
         lines: [10, 7],
         memory: {
           frames: [
@@ -358,7 +358,7 @@ print(a.lives, b.lives)`,
       },
       {
         title: 'The first <code>print</code>: both reads miss, then hit the class',
-        desc: 'This is the lookup the demo exists for. <code>a.lives</code> checks <code>a</code>\'s own dict (only <code>score</code> is there, so it misses), follows <code>__class__</code> to <code>Player</code>, and hits. <code>b.lives</code> takes the same walk. Output: <code>3 3</code>. Both arrive at the one <code>3</code> object, not at a copy each.',
+        desc: '<code>a.lives</code> checks <code>a</code>\'s own dict (only <code>score</code> is there, so it misses), follows <code>__class__</code> to <code>Player</code>, and hits. <code>b.lives</code> takes the same walk. Output: <code>3 3</code>. Both arrive at the one <code>3</code> object, not at a copy each.',
         lines: [7],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -386,7 +386,7 @@ print(a.lives, b.lives)`,
       },
       {
         title: '<code>Player.lives = 2</code> repoints the shared class attribute',
-        desc: 'The class dict now refers to the <code>2</code> object instead of the <code>3</code>. Notice what does <em>not</em> happen: the <code>3</code> isn\'t destroyed. CPython pre-creates every small integer from -5 to 256 and keeps them alive for the whole run. Nothing points at this one right now, and it stays anyway.',
+        desc: 'The class dict now refers to the <code>2</code> object instead of the <code>3</code>. The <code>3</code> stays, because small ints are never freed. Neither instance has changed.',
         lines: [8],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -413,7 +413,7 @@ print(a.lives, b.lives)`,
       },
       {
         title: 'The second <code>print</code>: one edit, both instances see it',
-        desc: 'Same walk as before, a miss on the instance and a hit on the class. But the class now points at <code>2</code>, so the output is <code>2 2</code>. Neither instance was touched. That\'s what "shared" really means. They were never holding a value, only a route to one.',
+        desc: 'Same walk as before, a miss on the instance and a hit on the class. But the class now points at <code>2</code>, so the output is <code>2 2</code>. Neither instance was touched. They were never holding a value, only a route to one.',
         lines: [9],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -441,7 +441,7 @@ print(a.lives, b.lives)`,
       },
       {
         title: 'Final state: <code>a</code> shadows the name, <code>b</code> still walks',
-        desc: '<code>a.lives = 1</code> wrote into <code>a</code>\'s own dict, so the last <code>print</code> gives <code>1 2</code>. <code>a</code> hits on itself and stops, and <code>b</code> walks to the class as it always did. That\'s the rule in one picture: reading walks outward, writing stays home, and an instance assignment hides a class attribute instead of changing it.',
+        desc: '<code>a.lives = 1</code> wrote into <code>a</code>\'s own dict, so the last <code>print</code> gives <code>1 2</code>. <code>a</code> hits on itself and stops, and <code>b</code> walks to the class as it always did. Reading walks outward and writing stays on the instance, so an instance assignment hides a class attribute instead of changing it.',
         lines: [10, 11],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -586,7 +586,7 @@ msg = fn("Ada")`,
       },
       {
         title: '<code>msg</code> receives the returned string',
-        desc: 'The method frame returns and disappears. The bound method can be called again later, and it still remembers <code>g</code>. Method binding in one sentence: a function plus a remembered instance.',
+        desc: 'The method frame returns and disappears. The bound method can be called again later, and it still remembers <code>g</code>. A bound method is a function plus a remembered instance.',
         lines: [7],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -725,7 +725,7 @@ b.items.append(2)`,
       },
       {
         title: '<code>b.items.append(2)</code> mutates the shared list',
-        desc: '<code>data</code> sees <code>[1, 2]</code> as well. Storing a mutable object on <code>self</code> is the same aliasing rule you already know, reached through an attribute this time. Copy in <code>__init__</code> if you need independence: <code>self.items = list(items)</code>.',
+        desc: '<code>data</code> sees <code>[1, 2]</code> as well. Copy in <code>__init__</code> if you need independence: <code>self.items = list(items)</code>.',
         lines: [7],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -861,7 +861,7 @@ msg = d.speak()`,
       },
       {
         title: '<code>d.speak</code> misses twice, then binds <code>self</code>',
-        desc: 'The lookup goes instance dict (miss), <code>Dog</code> (miss), <code>Animal</code> (hit). Python then builds a bound method whose <code>__self__</code> is <code>d</code>, not some generic Animal. The function still lives on <code>Animal</code>.',
+        desc: 'The lookup goes instance dict (miss), <code>Dog</code> (miss), <code>Animal</code> (hit). The result is a bound method whose <code>__self__</code> is <code>d</code>, not some generic Animal. (When the call follows straight away, CPython skips building it and passes <code>d</code> in directly, as in Demo 1. The effect is the same.)',
         lines: [9],
         memory: {
           frames: [{ name: 'global', vars: [
