@@ -266,7 +266,7 @@
           A variable is a nametag, not a box.
         </h2>
         <p class="learning-card__body">
-          Start there. <code>x</code> doesn't hold 42, it points at an object that is 42. Once that feels natural, the technical words (identity, mutation, aliasing, refcount) are just names for things you can already see.
+          <code>x</code> doesn't hold 42, it points at an object that is 42. Once that feels natural, the technical words (identity, mutation, aliasing, refcount) are just names for things you can already see.
         </p>
         <div class="concept-chip-row" aria-label="Concepts covered">
           <span class="type-chip type-chip--int">Names vs objects</span>
@@ -289,10 +289,7 @@
             <span class="learning-outcome__num">2</span>
             <span><strong>Name the operation.</strong> Ask: did Python rebind a name, mutate an object, or add another reference?</span>
           </div>
-          <div class="learning-outcome">
-            <span class="learning-outcome__num">3</span>
-            <span><strong>Read the guide.</strong> Use the narrative below to connect the animation to everyday Python code.</span>
-          </div>
+          
         </div>
       </div>
     </section>
@@ -311,33 +308,11 @@
           </p>
         </div>
         <div class="stage-intro__hint">
-          Tip: if a concept feels unclear, pause on that step and compare the highlighted code line
-          with the memory object highlighted alongside it.
+          Tip: at every step, ask one thing. Did a nametag move, or did an object change?
         </div>
       </section>
 
-      <!-- How-to guide strip -->
-      <div class="demo-guide">
-        <div class="demo-guide__step">
-          <span class="demo-guide__badge">1</span>
-          Choose a demo
-        </div>
-        <span class="demo-guide__arrow">›</span>
-        <div class="demo-guide__step">
-          <span class="demo-guide__badge">2</span>
-          Press <strong style="color:var(--clr-text-2);margin:0 3px">Play</strong>, <strong style="color:var(--clr-text-2);margin:0 3px">Next</strong>, or <kbd>→</kbd>
-        </div>
-        <span class="demo-guide__arrow">›</span>
-        <div class="demo-guide__step">
-          <span class="demo-guide__badge">3</span>
-          Watch memory update
-        </div>
-        <span class="demo-guide__arrow">›</span>
-        <div class="demo-guide__step">
-          <span class="demo-guide__badge">4</span>
-          Read the explanation below
-        </div>
-      </div>
+      
 
       <div class="mem-legend" aria-label="How to read the memory diagram">
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--stack"></span> Namespace: names pointing at objects</div>
@@ -440,7 +415,7 @@
           <div class="explanation-strip__content">
             <h3 id="stepTitle" class="explanation-text">Nothing has run yet</h3>
             <p  id="stepDesc"  class="explanation-text">
-              No names, no objects. The namespace is empty and so is the heap. Press <strong>Play</strong> to autoplay, or use <strong>Next</strong> to step through by hand, and watch the <strong>Memory panel</strong> as objects appear on the heap.
+              No names, no objects. The namespace is empty and so is the heap. Press <strong>Next</strong> to run one line at a time.
             </p>
           </div>
         </div>
@@ -467,15 +442,14 @@
         <div class="mental-model__card">
           <h3>1. Name</h3>
           <p>
-            The label you type, such as <code>x</code>. It lives in a namespace.
-            It is not a storage box.
+            The label you type, such as <code>x</code>. Names live in a namespace.
           </p>
         </div>
         <div class="mental-model__card">
           <h3>2. Object</h3>
           <p>
-            The actual value: <code>42</code>, <code>"hello"</code>, <code>[1, 2, 3]</code>.
-            These live on the heap and each has its own identity.
+            The value itself: <code>42</code>, <code>"hello"</code>, <code>[1, 2, 3]</code>.
+            Objects live on the heap, and each has a type, a value and an identity.
           </p>
         </div>
         <div class="mental-model__card">
@@ -487,19 +461,14 @@
         </div>
       </div>
 
-      <p>
-        Many languages teach a variable as a named box that contains a value.
-        Python is different. When you write <code>x = 42</code>, Python creates or finds
-        an integer object, then binds the name <code>x</code> to it.
-        The name does not contain the number; it points at the object that represents it.
-      </p>
+      
 
       <div class="callout callout--info">
         <div class="callout__icon">Model</div>
         <div>
-          <div class="callout__title">Assignment binds a name</div>
+          <div class="callout__title">Everything is an object, and <code>=</code> never copies</div>
           <div class="callout__body">
-            In Python, <strong>everything is an object</strong>: numbers, strings, functions, classes, all of them. Assignment with <code>=</code> binds a name to an object. It doesn't copy the object unless you ask Python for a copy.
+            Numbers, strings, lists, functions and classes are all objects. <code>=</code> binds a name to one of them. If you want a copy, you have to ask for it.
           </div>
         </div>
       </div>
@@ -512,8 +481,8 @@
       </p>
 
       <p class="then-precise">
-        Every object has a unique identity, which in CPython is a stand-in for its memory address. <code>id(x)</code> returns that as an integer. Two names with the
-        <strong>same <code>id()</code> point to the exact same object</strong>. No copy was made.
+        Every object has an identity that stays fixed for as long as it lives. <code>id(x)</code> returns it as an integer, and in CPython that integer is the object's memory address. Two names with the
+        <strong>same <code>id()</code> point to the same object</strong>. (Once an object is freed, a new one can reuse its id.)
       </p>
 
       <div class="code-block">
@@ -539,7 +508,7 @@
         <div>
           <div class="callout__title"><code>is</code> vs <code>==</code></div>
           <div class="callout__body">
-            <code>==</code> checks <strong>value equality</strong>: do the objects look the same?<br> <code>is</code> checks <strong>identity</strong>: are they literally the same object in memory?<br>
+            <code>==</code> checks <strong>value equality</strong>: do the objects look the same?<br> <code>is</code> checks <strong>identity</strong>: are they the same object in memory?<br>
             Use <code>is None</code>, <code>is True</code>, <code>is False</code> for singletons.
             For everything else, prefer <code>==</code>.
           </div>
@@ -554,11 +523,11 @@
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
           Some things you can edit (a shopping list). Some things you can only replace
-          (a printed number). If you "change" a number, Python throws the old one away and points your name at a new one.
+          (a printed number). If you "change" a number, Python makes a new one and moves your nametag to it. The old number is left as it was.
         </p>
 
         <p class="then-precise">
-          That's mutability. Once a name points at an object, ask whether the object can change in place, or whether a "change" has to create a different object.
+          That's <strong>mutability</strong>. It belongs to the object, not to the name.
         </p>
 
         <div class="rule-grid">
@@ -587,7 +556,7 @@
             <div class="callout__body">
               <code>a = [1, 2, 3]</code> followed by <code>b = a</code> does not copy the list.
               Both names point to one object. If <code>b.append(4)</code> runs, <code>a</code>
-              sees the new item too.
+              sees the new item too. When you want a separate list, ask for one with <code>b = a.copy()</code>.
             </div>
           </div>
         </div>
@@ -606,19 +575,18 @@
         </p>
 
         <p class="then-precise">
-          That hidden counter is the <strong>reference count</strong>. CPython updates it
-          as names and containers are bound and unbound. At zero the object is freed immediately, unless it's stuck in a cycle, which needs a separate collector.
+          That hidden counter is the <strong>reference count</strong>. Every object carries one, and CPython updates it whenever a name, a list slot or an argument starts or stops pointing at the object.
         </p>
 
         <p>
-          Try this on a list, not on a number. A few values (small integers, <code>True</code>, <code>False</code>, <code>None</code>) are <strong>immortal</strong> in CPython 3.12 and later. Their count is pinned and they're never freed, so <code>sys.getrefcount(42)</code> returns a huge fixed number rather than a count you can watch move. There's more on that further down.
+          Try this on a list, not on a number. A few values (small integers, <code>True</code>, <code>False</code>, <code>None</code>) are <strong>immortal</strong> in CPython 3.12 and later. Their count is pinned and they're never freed, so <code>sys.getrefcount(42)</code> returns a huge fixed number rather than a count you can watch move. Strings and floats you type into your code read high too, because the compiled code keeps its own reference to every constant. The memory panel counts only the references it draws.
         </p>
 
         <div class="key-idea">
           <div class="key-idea__icon">↑</div>
           <p>
-            Refcount <strong>increases</strong> when a new name is bound to the object
-            (<code>x = obj</code>, <code>b = a</code>, or passing it as a function argument).
+            Refcount <strong>increases</strong> when something new points at the object
+            (<code>b = a</code>, <code>lst.append(a)</code>, or passing it to a function).
           </p>
         </div>
 
@@ -626,14 +594,14 @@
           <div class="key-idea__icon">↓</div>
           <p>
             Refcount <strong>decreases</strong> when a name is rebound (<code>x = other</code>),
-            deleted (<code>del x</code>), or goes out of scope (function returns).
+            deleted (<code>del x</code>), or goes away when its function returns.
           </p>
         </div>
 
         <div class="key-idea">
           <div class="key-idea__icon">✕</div>
           <p>
-            When the refcount reaches <strong>0</strong>, CPython frees the object's memory right away. No waiting and no delay, it's collected on the spot.
+            When the refcount reaches <strong>0</strong>, CPython frees the object on the spot.
           </p>
         </div>
 
@@ -665,9 +633,9 @@
           <div>
             <div class="callout__title">Reference cycles</div>
             <div class="callout__body">
-              If two objects reference each other (e.g., a list containing itself), their refcounts
-              never reach 0 even when nothing else points to them.
-              CPython has a <strong>cyclic garbage collector</strong> that handles these cases, but it runs now and then rather than immediately. That's why CPython doesn't <em>only</em> use reference counting.
+              If objects point at each other in a loop (a list that contains itself counts), their counts
+              never reach 0, even after every name on them is gone. For these, CPython also runs a
+              <strong>cycle collector</strong>. It runs now and then, not the moment the last name goes.
             </div>
           </div>
         </div>
@@ -693,7 +661,7 @@
             <div class="rule-card__label">Rebinding</div>
             <p>
               <code>x = new_value</code> makes the name point to a different object.
-              The old object is unchanged; it simply loses one reference.
+              The old object is untouched. It just loses one reference.
             </p>
           </div>
           <div class="rule-card rule-card--mutate">
@@ -729,11 +697,7 @@
           </div>
         </div>
 
-        <p>
-          Immutable types (<code>int</code>, <code>str</code>, <code>float</code>, <code>tuple</code>) can <em>only</em> be rebound. You can never change the object itself.
-          Mutable types (<code>list</code>, <code>dict</code>, <code>set</code>) can be both mutated
-          and rebound.
-        </p>
+        
 
         <div style="overflow-x:auto">
           <table class="comparison-table">
@@ -755,8 +719,8 @@
                 <td>No</td>
               </tr>
               <tr>
-                <td><strong>Augmented rebind</strong></td>
-                <td><code>x += 1</code> (int)</td>
+                <td><strong><code>+=</code> on an int</strong></td>
+                <td><code>x += 1</code></td>
                 <td>Yes</td>
                 <td>Yes</td>
                 <td>No</td>
@@ -776,17 +740,17 @@
                 <td>Yes</td>
               </tr>
               <tr>
-                <td><strong>Augmented rebind</strong></td>
-                <td><code>lst += [x]</code> (list)</td>
-                <td>No*</td>
-                <td>No*</td>
-                <td>Yes*</td>
+                <td><strong><code>+=</code> on a list</strong></td>
+                <td><code>lst += [x]</code></td>
+                <td>No</td>
+                <td>No</td>
+                <td>Yes</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p style="font-size:var(--fs-xs);color:var(--clr-text-3);margin-top:calc(var(--sp-2)*-1)">
-          * For lists, <code>+=</code> calls <code>__iadd__</code> which mutates in-place (unlike with immutable types).
+          On a list, <code>+=</code> calls <code>__iadd__</code>, which extends the list in place and hands back the same list. An int has no <code>__iadd__</code>, so Python falls back to <code>x = x + 1</code>.
         </p>
       </div>
 
@@ -812,7 +776,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">x = 42<br>x = -7<br>x = 0</div>
-              <div class="type-card__note">Whole numbers, any size. Immutable: <code>x += 1</code> creates a new int object, doesn't change the old one.</div>
+              <div class="type-card__note">Whole numbers of any size. <code>x += 1</code> gives you a new int and moves <code>x</code> to it.</div>
             </div>
           </div>
 
@@ -824,7 +788,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">x = 3.14<br>x = 2.0<br>x = -0.5</div>
-              <div class="type-card__note">Decimal numbers (64-bit IEEE 754). Immutable. Watch out for floating point precision.</div>
+              <div class="type-card__note">Numbers with a fractional part, stored in 64-bit binary floating point. That's why <code>0.1 + 0.2</code> prints <code>0.30000000000000004</code>.</div>
             </div>
           </div>
 
@@ -836,7 +800,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">s = "hello"<br>s = 'world'<br>s = """multi<br>line"""</div>
-              <div class="type-card__note">Sequences of Unicode characters. They can't be changed after creation: <code>s[0] = 'H'</code> raises a TypeError.</div>
+              <div class="type-card__note">Text. <code>s[0] = 'H'</code> raises <code>TypeError</code>, and string methods like <code>upper()</code> return a new string.</div>
             </div>
           </div>
 
@@ -848,7 +812,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">done = True<br>active = False</div>
-              <div class="type-card__note">A subclass of <code>int</code>! True == 1, False == 0. Immutable singleton objects.</div>
+              <div class="type-card__note">A subclass of <code>int</code>, so <code>True == 1</code> and <code>False == 0</code>. Only two bool objects ever exist.</div>
             </div>
           </div>
 
@@ -860,7 +824,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">result = None</div>
-              <div class="type-card__note">The absence of a value. It's a singleton: there is exactly <strong>one</strong> None object in the whole Python process.</div>
+              <div class="type-card__note">Means "no value". There is exactly one <code>None</code> object, so test for it with <code>is None</code>.</div>
             </div>
           </div>
 
@@ -872,7 +836,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">t = (1, 2, 3)<br>t = ("a", True)</div>
-              <div class="type-card__note">Ordered, fixed-length sequence. You can't add/remove/change elements after creation. Great for function return values.</div>
+              <div class="type-card__note">A fixed sequence. You can't add, remove or replace items, so a tuple of numbers or strings can be a dict key.</div>
             </div>
           </div>
 
@@ -884,7 +848,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">nums = [1, 2, 3]<br>nums.append(4)<br>nums[0] = 99</div>
-              <div class="type-card__note">Ordered, changeable sequence. You can add, remove, and update items in place. The object's identity stays the same.</div>
+              <div class="type-card__note">An ordered sequence you can change in place. Add, remove or replace items and the id stays the same.</div>
             </div>
           </div>
 
@@ -896,7 +860,7 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">d = {"a": 1}<br>d["b"] = 2<br>del d["a"]</div>
-              <div class="type-card__note">Key-value store. Mutable and ordered (Python 3.7+). Keys must be immutable (hashable).</div>
+              <div class="type-card__note">Maps keys to values and keeps insertion order. Keys must be hashable: numbers, strings and tuples of those work, lists don't.</div>
             </div>
           </div>
 
@@ -908,96 +872,15 @@
             </div>
             <div class="type-card__body">
               <div class="type-card__example">s = {1, 2, 3}<br>s.add(4)<br>s.discard(1)</div>
-              <div class="type-card__note">An unordered collection of unique items. Mutable, so you can add and remove, but the elements themselves must be immutable (hashable).</div>
+              <div class="type-card__note">Unique items in no set order. You can add and remove items, but each item must be hashable, like a dict key.</div>
             </div>
           </div>
 
         </div>
 
-        <!-- Summary table -->
-        <h3>Quick Reference: Mutability at a glance</h3>
-        <div style="overflow-x:auto">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Type</th>
-                <th>Literal</th>
-                <th>Mutable?</th>
-                <th>Why it matters</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><span class="type-chip type-chip--int">int</span></td>
-                <td><code>42</code></td>
-                <td>No</td>
-                <td><code>x += 1</code> rebinds <code>x</code> to a new object</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--float">float</span></td>
-                <td><code>3.14</code></td>
-                <td>No</td>
-                <td>Any arithmetic produces a new float</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--str">str</span></td>
-                <td><code>"hello"</code></td>
-                <td>No</td>
-                <td>String methods return new strings; you can't change characters in-place</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--bool">bool</span></td>
-                <td><code>True</code></td>
-                <td>No</td>
-                <td>Only two boolean objects exist; they're singletons</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--none">NoneType</span></td>
-                <td><code>None</code></td>
-                <td>No</td>
-                <td>One None object exists; always use <code>is None</code> to check</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--tuple">tuple</span></td>
-                <td><code>(1, 2)</code></td>
-                <td>No</td>
-                <td>Can't add/remove/change; safe to use as dict keys</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--list">list</span></td>
-                <td><code>[1, 2]</code></td>
-                <td>Yes</td>
-                <td>A function can modify the list you passed in, so be careful with aliases</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--dict">dict</span></td>
-                <td><code>{"k": v}</code></td>
-                <td>Yes</td>
-                <td>A function gets a second name for the same dict, so changes made inside it are visible to the caller</td>
-              </tr>
-              <tr>
-                <td><span class="type-chip type-chip--set">set</span></td>
-                <td><code>{1, 2}</code></td>
-                <td>Yes</td>
-                <td>Can grow/shrink; elements must be immutable/hashable</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        
 
-        <!-- Why mutability matters callout -->
-        <div class="callout callout--warn">
-          <div class="callout__icon">Warn</div>
-          <div>
-            <div class="callout__title">The aliasing trap</div>
-            <div class="callout__body">
-              <code>a = [1, 2, 3]</code> then <code>b = a</code> does NOT copy the list.
-              Both <code>a</code> and <code>b</code> point to the same list object.
-              Doing <code>b.append(4)</code> will also affect <code>a</code>!
-              Use <code>b = a.copy()</code> or <code>b = list(a)</code> to get an independent copy.
-            </div>
-          </div>
-        </div>
+        
 
         <div class="callout callout--info">
           <div class="callout__icon">Note</div>
@@ -1013,7 +896,7 @@
               <code>id(5) == id(5)</code>: that is <code>True</code> for every number, interned or
               not, since both halves are the same literal.
               <br><br>
-              One more consequence: in CPython 3.12 and later these shared values (small ints, <code>True</code>, <code>False</code>, <code>None</code>) are <strong>immortal</strong>. They're never freed, and their reference count is pinned at a huge fixed number.
+              In CPython 3.12 and later these shared values (small ints, <code>True</code>, <code>False</code>, <code>None</code>) are <strong>immortal</strong>. They're never freed, and their reference count is pinned at a huge fixed number.
               That is why <code>sys.getrefcount(42)</code> prints something like
               <code>4294967295</code> instead of a small count, and why the memory panel shows
               <code>∞</code> for <code>42</code> rather than a number that ticks up and down.
@@ -1023,15 +906,7 @@
           </div>
         </div>
 
-        <div class="callout callout--success">
-          <div class="callout__icon">Rule</div>
-          <div>
-            <div class="callout__title">The golden rule</div>
-            <div class="callout__body">
-              <strong>Immutable objects</strong> are safe to share, because no one can change them through another reference. <strong>Mutable objects</strong> need care when passed around, because anyone with a reference can change the object.
-            </div>
-          </div>
-        </div>
+        
 
         <div class="try-this">
           <div class="try-this__label">Try this in a REPL</div>
@@ -1055,7 +930,7 @@
         <h2>Four ways this goes wrong</h2>
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
-          Every one of these is the same slip: treating a nametag as if it were the thing it's stuck to. When code surprises you, find the object first, then count the names on it.
+          Every one of these is the same slip: treating a nametag as if it were the thing it's stuck to. When code surprises you, find the object first, then count the names on it. If there's more than one, a change through any of them shows up in all of them.
         </p>
 
         <div class="mistake-list">
@@ -1073,7 +948,7 @@
             <p>
               <code>del</code> removes the <em>name</em>. The object loses one reference, and it
               is freed only if that was the last one. After <code>a = [1, 2]; b = a; del a</code>,
-              the list is alive and well under <code>b</code>. Nothing you write ever destroys an object directly. You only ever let go of it.
+              the list is alive and well under <code>b</code>. You can't destroy an object directly, only let go of it.
             </p>
           </div>
           <div class="mistake-item">
@@ -1081,8 +956,7 @@
             <p>
               On an <code>int</code> or a <code>str</code>, <code>x += 1</code> builds a new object
               and moves the name; other names keep the old value. On a <code>list</code>,
-              <code>x += [1]</code> edits the object, and every alias sees it. The same two
-              characters, two different operations. The famous trap: <code>t = ([1], 2)</code> then <code>t[0] += [3]</code> raises <code>TypeError</code>, <em>and</em> the inner list has already grown to <code>[1, 3]</code>, because the mutation happened before the tuple refused the assignment.
+              <code>x += [1]</code> edits the object, and every alias sees it. One trap to know: <code>t = ([1], 2)</code> then <code>t[0] += [3]</code> raises <code>TypeError</code>, <em>and</em> the inner list has already grown to <code>[1, 3]</code>, because the mutation happened before the tuple refused the assignment.
             </p>
           </div>
           <div class="mistake-item">
@@ -1095,16 +969,7 @@
           </div>
         </div>
 
-        <div class="callout callout--success">
-          <div class="callout__icon">Check</div>
-          <div>
-            <div class="callout__title">One question answers most of these</div>
-            <div class="callout__body">
-              "How many names are on this object right now?" If the answer is more than one, a mutation through any of them is visible through all of them, and a rebinding
-              of one of them changes nothing for the rest.
-            </div>
-          </div>
-        </div>
+        
       </div>
     </article>
 
@@ -1149,7 +1014,7 @@
         <button class="quiz-option" data-choice="0"><code>"hi"</code>, because strings are immutable, so <code>+=</code> built a new string and moved only <code>s</code></button>
         <button class="quiz-option" data-choice="1"><code>"hi!"</code>, because <code>t</code> is an alias and sees the change</button>
         <button class="quiz-option" data-choice="2">An error, because you cannot change a string</button>
-        <div class="quiz-explain">No string object was edited. <code>s += "!"</code> made a new object <code>"hi!"</code> and rebound <code>s</code>; <code>t</code> still wears its nametag on the old <code>"hi"</code>.</div>
+        <div class="quiz-explain">No string object was edited. <code>s += "!"</code> made a new object <code>"hi!"</code> and rebound <code>s</code>; <code>t</code> is still on the old <code>"hi"</code>.</div>
       </div>
 
       <div class="quiz-card" data-answer="2">

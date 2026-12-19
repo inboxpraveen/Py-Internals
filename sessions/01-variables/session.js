@@ -88,7 +88,7 @@ print(hex(id(z)))   # 0x7f30c454  (and another one again)`,
       },
       {
         title: '<code>z = 3.14</code>: a third object',
-        desc:  'Anything you write as a literal (a number, a string, a list, even a function) becomes a real <strong>object</strong> in memory, with its own address, type and value. Three lines have run, so there are three separate objects with one nametag each.',
+        desc:  'Every value you write, whether a number, a string or a list, becomes a real <strong>object</strong> in memory with its own address, type and value. Three lines have run, so there are three separate objects with one nametag each.',
         lines:  [3],
         memory: {
           frame: {
@@ -239,7 +239,7 @@ print(hex(id(x)))    # 0x7f10a0c0, same address as line 1`,
       },
       {
         title: 'The list is freed at once. The <code>42</code> isn\'t',
-        desc:  'CPython counts references. The moment a count reaches zero the object is freed, on that very line, with no waiting and no sweep. The list is gone. The <code>42</code> is still at <code>0x7f10a0c0</code>, the same address as on line 1, because the whole program shares it.',
+        desc:  'CPython counts references. The moment a count reaches zero the object is freed, on that same line. The list is gone. The <code>42</code> is still at <code>0x7f10a0c0</code>, the same address as on line 1, because the whole program shares it.',
         lines:  [7, 8],
         memory: {
           frame: {
@@ -257,7 +257,7 @@ print(hex(id(x)))    # 0x7f10a0c0, same address as line 1`,
       },
       {
         title: 'Summary: the name moved three times and no object was edited',
-        desc:  '<strong>Rebinding never changes an object.</strong> It points a name somewhere else. What happens next depends on who else is holding on. The list had one holder and was freed the moment it lost it. The <code>42</code> is cached by CPython and outlives your program either way. That cache covers -5 to 256 and it\'s an implementation detail, not a language rule, so never write code that depends on it.',
+        desc:  '<strong>Rebinding never changes an object.</strong> It points a name somewhere else. What happens next depends on who else is holding on. The list had one holder and was freed the moment it lost it. The <code>42</code> is cached by CPython and lives for as long as Python runs. That cache covers -5 to 256 and it\'s an implementation detail, not a language rule, so never write code that depends on it.',
         lines:  [1, 4, 7],
         memory: {
           frame: {
@@ -374,7 +374,7 @@ print(a is b)     # True, same identity`,
       },
       {
         title: '<code>print(a)</code> → <code>[1, 2, 3, 4]</code>',
-        desc:  '<code>a</code> was never assigned to again, yet it now shows four items. Nothing odd happened. <code>a</code> and <code>b</code> were always on one list, and that list changed. This is how Python is meant to work, and it\'s also where a shared list catches people out.',
+        desc:  '<code>a</code> was never assigned to again, yet it now shows four items. Nothing odd happened. <code>a</code> and <code>b</code> were always on one list, and that list changed.',
         lines:  [6],
         memory: {
           frame: {
@@ -617,7 +617,7 @@ print(hex(id(nums)))       # 0x7f70a448, a different object`,
       },
       {
         title: 'Summary: editing keeps the object, assigning makes a new one',
-        desc:  '<code>nums.append(40)</code> kept one object and changed it, so every name on that object saw the change. <code>nums = [...]</code> made a second object and moved one name to it, leaving any other name on the old one. Both lines end with <code>nums</code> holding five numbers, and that\'s the trap. The address is the only thing that tells you which of the two just happened.',
+        desc:  '<code>nums.append(40)</code> kept one object and changed it, so every name on that object saw the change. <code>nums = [...]</code> made a second object and moved one name to it, leaving any other name on the old one. On screen both just look like <code>nums</code> getting longer. The address is what tells you which of the two happened.',
         lines:  [5, 9],
         memory: {
           frame: {
