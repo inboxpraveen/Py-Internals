@@ -192,7 +192,7 @@ TIMEOUT = 30`,
     steps: [
       {
         title: 'Nothing has run yet',
-        desc: 'Two files in one folder. You run <code>python main.py</code>, and <code>config.py</code> sits next to it. The dict on the heap is <code>sys.modules</code>, where the interpreter keeps every module it has loaded so far. It already has a few dozen entries before your first line runs. Two are drawn: <code>sys</code>, and <code>__main__</code>, which is <code>main.py</code> itself. Its namespace is the frame above.',
+        desc: 'You run <code>python main.py</code>, and <code>config.py</code> sits next to it. The dict on the heap is <code>sys.modules</code>: every module loaded so far. It starts with a few dozen entries, and two are drawn: <code>sys</code>, and <code>__main__</code>, which is <code>main.py</code> itself (its namespace is the frame above).',
         lines: [],
         memory: {
           frames: [{ name: 'main.py', vars: [] }],
@@ -202,7 +202,7 @@ TIMEOUT = 30`,
       },
       {
         title: '<code>import config</code> looks in <code>sys.modules</code> first',
-        desc: 'Before it touches the disk, Python asks one question: is there a module called <code>config</code> in <code>sys.modules</code> already? There isn\'t, so it goes looking for a file (demo 5 shows where it looks), finds <code>config.py</code>, and creates an empty module object. Look at the order. The new module goes into <code>sys.modules</code> <strong>before</strong> a single line of <code>config.py</code> has run.',
+        desc: 'Before it touches the disk, Python checks <code>sys.modules</code> for <code>config</code>. It isn\'t there, so Python finds <code>config.py</code> (demo 5 shows where it looks) and creates an empty module object. Note the order: the module goes into <code>sys.modules</code> <strong>before</strong> a line of <code>config.py</code> has run.',
         lines: [2],
         memory: {
           frames: [{ name: 'main.py', badge: 'importing', vars: [] }],
@@ -429,7 +429,7 @@ def set_retries(n):
       },
       {
         title: 'Summary: <code>config.retries</code> follows changes, a from-imported name doesn\'t',
-        desc: 'Write <code>config.retries</code> when you want whatever the module holds <em>now</em>. That lookup happens every time the line runs. A from-imported name is a snapshot of one binding. Mutation is different: if <code>retries</code> were a list and the function appended to it, both names would see the change, because they share one object. The same rule decides where <code>unittest.mock.patch</code> has to aim, which the notes below cover.',
+        desc: 'Write <code>config.retries</code> when you want whatever the module holds <em>now</em>. A from-imported name is a snapshot of one binding. Mutation is different: if <code>retries</code> were a list and the function appended to it, both names would see the change, because they share one object.',
         lines: [3, 5],
         memory: {
           frames: [{ name: 'main.py', vars: [
@@ -484,7 +484,7 @@ print(tools.double(4))`,
             { name: 'double', ref: 'doubleFnA', pyId: ADDRS.doubleFnA, type: 'function', state: 'new' },
           ]}],
           heap: [
-            sysModules('sysModules', ADDRS.sysModules3, [['sys', ADDRS.sysMod3], ['__main__', ADDRS.mainTools]], {
+            sysModules('sysModules', ADDRS.sysModules3, [['sys', ADDRS.sysMod3], ['__main__', ADDRS.mainTools]], { state: 'new',
               note: "'__main__' is tools.py itself, and its namespace is the frame above" }),
             { id: 'doubleFnA', pyId: ADDRS.doubleFnA, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'new' },
           ],
@@ -577,7 +577,7 @@ print(tools.double(4))`,
       },
       {
         title: 'Summary: <code>__name__</code> is set by whoever loads the file',
-        desc: '<code>python tools.py</code> and <code>python -m tools</code> both load it as <code>"__main__"</code>. <code>import tools</code> loads it as <code>"tools"</code>. Put the code that starts your program under the guard, usually as one call to a <code>main()</code> function, and keep definitions above it. Session 07 showed a place where the guard is required: with the <code>spawn</code> start method, <code>multiprocessing</code> imports your main file again in every child process.',
+        desc: '<code>python tools.py</code> and <code>python -m tools</code> both load it as <code>"__main__"</code>. <code>import tools</code> loads it as <code>"tools"</code>. Put the code that starts your program under the guard, usually one call to <code>main()</code>. With <code>multiprocessing</code>\'s <code>spawn</code> start method (Session 07) the guard is required, because every child process imports your main file again.',
         lines: [5],
         memory: {
           frames: [{ name: 'app.py', vars: [
@@ -688,7 +688,7 @@ print(a.VALUE)`,
       },
       {
         title: 'Line 10, <code>a.VALUE</code>: the name isn\'t there yet',
-        desc: 'Looking up an attribute on a module means looking in its <code>__dict__</code>, and <code>VALUE</code> isn\'t in it. Python raises <code>AttributeError: module \'a\' has no attribute \'VALUE\'</code>, and the frame starts to unwind, as in Session 08. The exception keeps the module it was looking in as its <code>obj</code> attribute, which is the extra reference on <code>a</code>. Python 3.13 adds a hint in brackets after the message. The notes below explain why it can point you the wrong way.',
+        desc: 'A module\'s attributes live in its <code>__dict__</code>, and <code>VALUE</code> isn\'t there yet. Python raises <code>AttributeError: module \'a\' has no attribute \'VALUE\'</code> and the frame starts to unwind, as in Session 08. The exception keeps <code>a</code> as its <code>obj</code> attribute, which is the extra reference. Python 3.13 also adds a hint that can mislead you (see the notes below).',
         lines: [10],
         memory: {
           frames: [
@@ -732,7 +732,7 @@ print(a.VALUE)`,
       },
       {
         title: 'Then <code>a</code> goes too, and <code>main.py</code> has no handler',
-        desc: '<code>a</code> is removed from the cache the same way, and the exception reaches <code>main.py</code> at line 2 with no <code>try</code> around it. The traceback lists <code>main.py</code> line 2, <code>a.py</code> line 5 and <code>b.py</code> line 10, outermost first: three <code>&lt;module&gt;</code> frames and no function in sight. The import system\'s own frames are left out of tracebacks on purpose.',
+        desc: '<code>a</code> is removed from the cache the same way, and the exception reaches <code>main.py</code> at line 2 with no <code>try</code> around it. The traceback lists <code>main.py</code>, then <code>a.py</code>, then <code>b.py</code>, outermost first: three <code>&lt;module&gt;</code> frames and no function in sight. The import system\'s own frames are left out of tracebacks on purpose.',
         lines: [2],
         memory: {
           frames: [{ name: 'main.py', badge: 'no handler', vars: [] }],
@@ -747,7 +747,7 @@ print(a.VALUE)`,
       },
       {
         title: 'Summary: read the other module\'s names later, not at import time',
-        desc: 'Nothing was wrong with <code>import a</code> itself. The bug was <em>using</em> <code>a.VALUE</code> while <code>a</code> was still half built. Move that line into a function that runs after both imports have finished, and it works, because by then the lookup finds a full module. The other cures are to move the shared name into a third module that imports neither, or to import inside the function that needs it. <code>from a import VALUE</code> on line 9 fails the same way, with <code>ImportError: cannot import name</code>.',
+        desc: 'Nothing was wrong with <code>import a</code> itself. The bug was <em>using</em> <code>a.VALUE</code> while <code>a</code> was still half built. Move that line into a function that runs after both imports have finished, and it works. <code>from a import VALUE</code> on line 9 fails the same way, with <code>ImportError: cannot import name</code>.',
         lines: [9, 10],
         memory: {
           frames: [{ name: 'main.py', badge: 'exit status 1', vars: [] }],
@@ -842,7 +842,7 @@ print(random.randint(1, 6))`,
       },
       {
         title: '<code>random.randint</code> doesn\'t exist in your file',
-        desc: 'Your module has <code>pick</code> and nothing else. Line 7 raises <code>AttributeError: module \'random\' has no attribute \'randint\'</code>. Python 3.13 spots this case and adds a hint after the message: <em>consider renaming \'/home/sam/game/random.py\' since it has the same name as the standard library module named \'random\'</em>.',
+        desc: 'Your module has <code>pick</code> and nothing else. Line 7 raises <code>AttributeError: module \'random\' has no attribute \'randint\'</code>. Python 3.13 spots this case and adds a hint after the message: <em>consider renaming \'/home/sam/game/random.py\' since it has the same name as the standard library module named \'random\' and prevents importing that standard library module</em>.',
         lines: [7],
         memory: {
           frames: [{ name: 'game.py', badge: 'raising', state: 'unwinding', vars: [

@@ -248,7 +248,7 @@
       <div class="session-hero__eyebrow">Program structure &middot; Session 09</div>
       <h1 class="session-hero__title">Modules &amp; Imports</h1>
       <p class="session-hero__subtitle">
-        Nearly every Python file you'll ever write starts with <code>import</code>, and most people never see what that line does. It finds a file, runs it once, keeps the result in a cache and binds a name to it. Once you can see those four moves, the odd cases (a setting that won't update, a circular import, a file called <code>random.py</code> that breaks everything) stop being odd.
+        Nearly every Python file you'll ever write starts with <code>import</code>, and most people never see what that line does. It checks a cache, finds the file, runs it once and binds a name to it. Once you can see those four moves, the odd cases (a setting that won't update, a circular import, a file called <code>random.py</code> that breaks everything) stop being odd.
       </p>
       <div class="session-meta">
         <div class="session-meta__item">~40 minutes</div>
@@ -306,16 +306,6 @@
           Tip: at every <code>import</code> line, ask one question before anything else. Is this name already in <code>sys.modules</code>?
         </div>
       </section>
-
-      <div class="demo-guide">
-        <div class="demo-guide__step"><span class="demo-guide__badge">1</span> Choose a demo</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">2</span> Step with <kbd>&rarr;</kbd> or Play</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">3</span> Watch <code>sys.modules</code></div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">4</span> Read the model below</div>
-      </div>
 
       <div class="mem-legend" aria-label="How to read the memory diagram">
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--stack"></span> Call stack: one frame per file whose top-level code is running</div>
@@ -401,13 +391,13 @@
     </div>
 
     <article class="narrative">
-      <h2 id="import">What <code>import</code> actually does</h2>
+      <h2 id="import">What <code>import</code> does</h2>
       <p class="in-plain">
         <span class="in-plain__label">In plain words</span>
         Think of a workshop with a tool wall. The first time anyone asks for a drill, somebody fetches it from the store room and hangs it on the wall. After that, everyone who asks for a drill gets the one on the wall. Nobody fetches a second drill. <code>sys.modules</code> is the wall, and <code>import</code> is the asking.
       </p>
       <p class="narrative-lede then-precise">
-        <code>import config</code> does four things. It looks up <code>"config"</code> in <code>sys.modules</code>, and if it's there, it skips straight to the last step. Otherwise it searches <code>sys.path</code> for <code>config.py</code> (or a <code>config/</code> package), creates an empty module object and stores it in <code>sys.modules</code>, then runs the file's code with the module's <code>__dict__</code> as its global namespace. Last, it binds the name <code>config</code> in the namespace that ran the <code>import</code>. The module is cached before its body runs, not after, and that's what makes circular imports possible at all.
+        <code>import config</code> first looks up <code>"config"</code> in <code>sys.modules</code>. If it's there, it skips straight to binding the name. Otherwise it searches <code>sys.path</code> for <code>config.py</code> (or a <code>config/</code> package), creates an empty module object and stores it in <code>sys.modules</code>, then runs the file's code with the module's <code>__dict__</code> as its global namespace. Last, it binds the name <code>config</code> in the namespace that ran the <code>import</code>. The module is cached before its body runs, not after, and that's what makes circular imports possible.
       </p>
 
       <div class="flow-grid">
@@ -456,18 +446,8 @@
           <div class="rule-card__label">Doesn't rerun</div>
           <h3>Edits to the file while it's running</h3>
           <p>
-            Changing <code>config.py</code> under a running program changes nothing. <code>importlib.reload(config)</code> runs the body again into the <em>same</em> module object, but names that other files copied with <code>from config import ...</code> still point at the old objects.
+            Changing <code>config.py</code> under a running program changes nothing.  <code>importlib.reload(config)</code> runs the body again into the <em>same</em> module object.
           </p>
-        </div>
-      </div>
-
-      <div class="callout callout--warn">
-        <div class="callout__icon">Care</div>
-        <div>
-          <div class="callout__title">Keep import-time work small</div>
-          <div class="callout__body">
-            A module's body runs the moment someone imports it, so slow or risky work at the top level (a network call, loading a large file, connecting to a database) happens before the importer's next line runs. That includes a test that only wanted one small function. Put that work in a function and call it when you actually need it.
-          </div>
         </div>
       </div>
 
@@ -522,7 +502,7 @@
               <tr>
                 <td><code>import os.path</code></td>
                 <td><code>os</code></td>
-                <td>Yes. The package is bound, and <code>os.path</code> is reached through it</td>
+                <td>Yes. <code>os</code> is bound, and <code>os.path</code> is reached through it</td>
               </tr>
             </tbody>
           </table>
@@ -533,7 +513,7 @@
           <div>
             <div class="callout__title"><code>mock.patch</code> aims at a name, not at a module</div>
             <div class="callout__body">
-              This is why tests sometimes patch the wrong thing. If <code>user.py</code> does <code>from config import retries</code>, then <code>patch("config.retries", 99)</code> changes the module's slot, and <code>user.py</code> never looks there again. Patch <code>"user.retries"</code>, the name your code actually reads. The <code>unittest.mock</code> docs put it as: patch where an object is looked up, not where it's defined.
+              This is why tests sometimes patch the wrong thing. If <code>user.py</code> does <code>from config import retries</code>, then <code>patch("config.retries", 99)</code> changes the module's slot, and <code>user.py</code> never looks there again. Patch <code>"user.retries"</code>, the name your code reads. The <code>unittest.mock</code> docs say to patch where an object is looked up, which isn't always where it's defined.
             </div>
           </div>
         </div>
@@ -643,7 +623,7 @@
           Finding <code>random.py</code> is like calling a name down a corridor of rooms, nearest room first. The first room that answers wins, even if the person you wanted was further down.
         </p>
         <p class="then-precise">
-          On a cache miss, Python asks the modules built into the interpreter first (<code>sys</code>, for one), then walks <code>sys.path</code>, a plain list of folders, in order, and takes the first match: a <code>random.py</code> file, a <code>random/</code> package folder, or a compiled extension. Entry 0 is the folder of the script you ran (the current folder for <code>python -m</code>, and an empty string meaning the current folder in the REPL). After it come the standard library and then <code>site-packages</code>, where <code>pip</code> installs things.
+          On a cache miss, Python asks the modules built into the interpreter first (<code>itertools</code>, for one), then walks <code>sys.path</code>, a plain list of folders, in order, and takes the first match: a <code>random.py</code> file, a <code>random/</code> package folder, or a compiled extension. Entry 0 is the folder of the script you ran (the current folder for <code>python -m</code>, and an empty string meaning the current folder in the REPL). After it come the standard library and then <code>site-packages</code>, where <code>pip</code> installs things.
         </p>
 
         <div class="lookup-path" aria-label="Where import looks, in order">
@@ -709,7 +689,7 @@
         <div class="recap-box">
           <div class="recap-box__label">What you should be able to draw</div>
           <p>
-            A <code>sys.modules</code> dict with one entry per loaded module, each pointing at a module object whose <code>__dict__</code> holds that file's top-level names. A frame that exists only while a file's body runs. Two names in two files pointing at one object, which is all a from-import leaves behind. And a module that sits in the cache half built while its own imports are still running. Draw those four and you can predict every case in this session.
+            A <code>sys.modules</code> dict with one entry per loaded module, each pointing at a module object whose <code>__dict__</code> holds that file's top-level names. A frame that exists only while a file's body runs. Two names in two files pointing at one object, which is all a from-import leaves behind. And a module that sits in the cache half built while its own imports are still running. 
           </p>
         </div>
       </div>
@@ -746,7 +726,7 @@
           <div class="mistake-item">
             <h3>Re-importing to pick up an edit</h3>
             <p>
-              In a REPL or a notebook, a second <code>import config</code> after you edit the file does nothing, because the old module is still in the cache. <code>importlib.reload(config)</code> runs it again, but from-imported names and instances of old classes keep pointing at the old objects. Restarting is the honest fix.
+              In a REPL or a notebook, a second <code>import config</code> after you edit the file does nothing, because the old module is still in the cache. <code>importlib.reload(config)</code> runs it again, but from-imported names and instances of old classes keep pointing at the old objects. Restarting the interpreter is the reliable fix.
             </p>
           </div>
           <div class="mistake-item">
@@ -840,7 +820,7 @@
         <button class="quiz-option" data-choice="1">Yours, because <code>sys.path[0]</code> is the script's folder and the first match wins</button>
         <button class="quiz-option" data-choice="2">Python raises an error, because two modules have the same name</button>
         <div class="quiz-explain">
-          The search walks <code>sys.path</code> in order and stops at the first match, and your script's folder comes before the standard library. From then on <code>sys.modules["random"]</code> is your file, for every import in the process. Rename the helper.
+          <code>random</code> isn't built into the interpreter. It's a file in the standard library folder, so it's searched for like yours. The search walks <code>sys.path</code> in order and stops at the first match, and your script's folder comes before the standard library. From then on <code>sys.modules["random"]</code> is your file, for every import in the process. Rename the helper.
         </div>
       </div>
     </section>
