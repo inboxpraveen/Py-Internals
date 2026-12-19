@@ -233,11 +233,11 @@
       <div class="session-hero__eyebrow">Control flow · Session 05</div>
       <h1 class="session-hero__title">Iterators &amp; Generators</h1>
       <p class="session-hero__subtitle">
-        A <code>for</code> loop doesn't walk the list itself. It asks for a bookmark, and the bookmark is the thing that remembers "I'm on item 2". The list never moves. A generator is a function that takes a nap mid-sentence and wakes up where it left off, with its notes still on the desk.
+        A <code>for</code> loop doesn't walk the list itself. It asks for a bookmark, and the bookmark is the thing that remembers "I'm on item 2". The list never moves. A generator is a function that can pause partway through and pick up where it left off.
       </p>
       <div class="session-meta">
         <div class="session-meta__item">~35 minutes</div>
-        <div class="session-meta__item">4 interactive demos</div>
+        <div class="session-meta__item">5 interactive demos</div>
         <div class="session-meta__item">Builds on Sessions 02 and 03</div>
       </div>
     </div>
@@ -249,7 +249,7 @@
         <div class="learning-card__label">Learning goal</div>
         <h2 class="learning-card__title">The shelf stays. The bookmark moves.</h2>
         <p class="learning-card__body">
-          The collection is the shelf of books. The iterator is the bookmark. A generator is a reader who dozes off mid-page and keeps a finger on the line. Once that feels true, <code>iter</code>, <code>next</code> and <code>yield</code> are just names for those two objects.
+          The collection is the shelf of books. The iterator is the bookmark. A generator is a reader who stops mid-page and keeps a finger on the line. <code>iter</code> hands you a bookmark, <code>next</code> moves it on, and <code>yield</code> is where the reader stops.
         </p>
         <div class="concept-chip-row">
           <span class="type-chip type-chip--list">iterable</span>
@@ -284,7 +284,7 @@
           <div class="stage-intro__label">Interactive lab</div>
           <h2 id="stage-title">Watch the bookmark, not just the loop</h2>
           <p>
-            The list doesn't walk itself. A second object remembers the place. Rows named <code>index</code>, <code>over</code> and <code>pending</code> are our labels for bookkeeping CPython keeps to itself, so there's no attribute to read them off. <code>n</code> is different. It's a real variable living in the generator's paused frame, and <code>g.gi_frame.f_locals</code> will print it for you.
+            The list doesn't walk itself. A second object remembers the place. Rows named <code>index</code>, <code>over</code> and <code>pending</code> are our labels for state CPython keeps hidden, so you can't read them from Python. <code>n</code> is a real local in the generator's paused frame, and <code>g.gi_frame.f_locals</code> shows it.
           </p>
         </div>
         <div class="stage-intro__hint">
@@ -313,6 +313,7 @@
         <button class="demo-pill" data-demo="explicit">2 · iter / next</button>
         <button class="demo-pill" data-demo="generator">3 · yield</button>
         <button class="demo-pill" data-demo="lazy">4 · Lazy vs eager</button>
+        <button class="demo-pill" data-demo="removing">5 · Removing while looping</button>
       </div>
 
       <div class="demo-watch" id="demoWatch"></div>
@@ -418,7 +419,7 @@
         <div>
           <div class="callout__title">Iterable vs iterator</div>
           <div class="callout__body">
-            An <strong>iterable</strong> can produce an iterator (<code>list</code>, <code>str</code>, <code>dict</code>). An <strong>iterator</strong> produces values and holds the walk state. Every iterator is also iterable, and this is the part that catches people: <code>iter(it)</code> hands back <em>the same object</em>, not a fresh one. Ask a list for a bookmark twice and you get two bookmarks. Ask a generator and you get the same spent bookmark back. That's why looping over a generator a second time gets you nothing.
+            An <strong>iterable</strong> can produce an iterator (<code>list</code>, <code>str</code>, <code>dict</code>). An <strong>iterator</strong> produces values and holds the walk state. Every iterator is also iterable, but <code>iter(it)</code> hands back <em>the same object</em>, not a fresh one. Ask a list for a bookmark twice and you get two bookmarks. Ask a generator and you get the same bookmark back. That's why looping over a generator a second time gets you nothing.
           </div>
         </div>
       </div>
@@ -432,7 +433,7 @@
         </p>
         <p class="then-precise">
           Calling a generator function returns a generator object straight away. It doesn't run the body yet. Each <code>next()</code> resumes the suspended frame until the
-          next <code>yield</code>. Locals such as <code>n</code> stay alive on that object.
+          next <code>yield</code>.
         </p>
 
         <div class="rule-grid">
@@ -448,15 +449,7 @@
           </div>
         </div>
 
-        <div class="callout callout--insight">
-          <div class="callout__icon">Key</div>
-          <div>
-            <div class="callout__title">Calling a generator function is cheap</div>
-            <div class="callout__body">
-              <code>count_up()</code> doesn't compute a list of numbers. It allocates a generator. The work happens later, one <code>next</code> at a time, which is the same idea as lazy evaluation.
-            </div>
-          </div>
-        </div>
+        
       </div>
 
       <div id="lazy">
@@ -511,16 +504,7 @@
           </p>
         </div>
 
-        <div class="callout callout--warn">
-          <div class="callout__icon">Care</div>
-          <div>
-            <div class="callout__title">Exhausted is a state on the iterator, not the collection</div>
-            <div class="callout__body">
-              After a <code>for</code> loop, the list is still there. The hidden iterator is spent.
-              A second <code>for nums</code> creates a <em>new</em> iterator. A second loop over the same generator object doesn't, because generators are their own iterator and don't rewind.
-            </div>
-          </div>
-        </div>
+        
       </div>
 
       <div id="mistakes">
@@ -530,24 +514,20 @@
           <span class="in-plain__label">In plain words</span>
           When a loop behaves strangely, ask three everyday questions. Did I move the books around while someone was reading them? Did two people try to share one bookmark? Am I treating a bookmark as if it were the shelf?
         </p>
-        <p class="then-precise">
-          Those are: mutating a sequence during iteration, sharing one exhausted iterator
-          between consumers, and expecting <code>len()</code> or indexing from an object
-          that only knows how to hand you the next item.
-        </p>
+        
 
         <div class="mistake-list">
           <div class="mistake-item">
             <h3>Removing items from a list while you loop over it</h3>
             <p>
-              The iterator holds a plain integer index into a list it does not own. Delete an element and everything after it slides down one slot, but the cursor still moves forward, so it steps straight over the item that took the vacant place. With <code>xs = [1, 2, 3, 4]</code>, removing <code>1</code> on the first pass visits <code>[1, 3, 4]</code>. The <code>2</code> is skipped and no error is raised. Loop over a copy (<code>for x in xs[:]</code>) or build a new list.
+              The iterator holds a plain integer index into the list, and the list can change under it. Delete an element and everything after it slides down one slot, but the cursor still moves forward, so it steps straight over the item that took the vacant place. With <code>xs = [1, 2, 3, 4]</code>, removing <code>1</code> on the first pass visits <code>[1, 3, 4]</code>. The <code>2</code> is skipped and no error is raised. Demo 5 shows it step by step. Loop over a copy (<code>for x in xs[:]</code>) or build a new list.
             </p>
           </div>
           <div class="mistake-item">
             <h3>Handing the same generator to two consumers</h3>
             <p>
               <code>g = (x for x in [1, 2, 3])</code>, then <code>sum(g)</code> gives <code>6</code>
-              and <code>list(g)</code> gives <code>[]</code>. The first consumer drained it. Nothing was deleted and nothing raised. There's just nothing left to yield. If two pieces
+              and <code>list(g)</code> gives <code>[]</code>. The first consumer drained it. Nothing was deleted and nothing raised. There's nothing left to yield. If two pieces
               of code need the values, materialise them once with <code>list(...)</code>, or build
               a fresh generator for each.
             </p>
@@ -556,7 +536,7 @@
             <h3>Asking a generator for its length or its third item</h3>
             <p>
               <code>len(g)</code> raises <code>TypeError: object of type 'generator' has no len()</code>
-              and <code>g[0]</code> raises <code>'generator' object is not subscriptable</code>. That's honest rather than stingy. The generator really doesn't know how many values are coming, because it hasn't computed them yet. Length and indexing are what you buy when you pay up front for a list.
+              and <code>g[0]</code> raises <code>'generator' object is not subscriptable</code>. The generator doesn't know how many values are coming, because it hasn't computed them yet. Length and indexing are what you buy when you pay up front for a list.
             </p>
           </div>
         </div>
@@ -597,35 +577,27 @@
         </div>
       </div>
 
-      <div class="quiz-card" data-answer="2">
-        <div class="quiz-card__q">3. You loop over a generator twice. The second loop prints nothing. Why?</div>
-        <button class="quiz-option" data-choice="0">Generators delete the original data</button>
-        <button class="quiz-option" data-choice="1">Python forbids looping over generators</button>
-        <button class="quiz-option" data-choice="2">The generator is an iterator that exhausted itself; it does not rewind</button>
-        <div class="quiz-explain">
-          A generator's <code>iter()</code> returns itself. After <code>StopIteration</code>, there is nothing left to yield unless you create a new generator.
-        </div>
-      </div>
+      
 
       <div class="quiz-card" data-answer="0">
-        <div class="quiz-card__q">4. Right after <code>eager = [x*x for x in [20, 30]]</code> and <code>lazy = (x*x for x in [20, 30])</code>, what exists on the heap?</div>
+        <div class="quiz-card__q">3. Right after <code>eager = [x*x for x in [20, 30]]</code> and <code>lazy = (x*x for x in [20, 30])</code>, what exists on the heap?</div>
         <button class="quiz-option" data-choice="0">A full list of two squares, and a generator that has not computed them yet</button>
         <button class="quiz-option" data-choice="1">Nothing, because both wait until you loop</button>
         <button class="quiz-option" data-choice="2">Two identical lists; the parentheses are only style</button>
         <div class="quiz-explain">
-          Square brackets are eager. Parentheses make a generator expression. Memory cost is the difference.
+          Square brackets build the list now, so both squares exist. Parentheses make a generator that hasn't multiplied anything yet.
         </div>
       </div>
       <div class="quiz-card" data-answer="2">
-        <div class="quiz-card__q">5. <code>xs = [1, 2, 3, 4]</code>, and inside <code>for x in xs:</code> you call <code>xs.remove(x)</code> when <code>x == 1</code>. Which values does the loop visit?</div>
+        <div class="quiz-card__q">4. <code>xs = [1, 2, 3, 4]</code>, and inside <code>for x in xs:</code> you call <code>xs.remove(x)</code> when <code>x == 1</code>. Which values does the loop visit?</div>
         <button class="quiz-option" data-choice="0"><code>1, 2, 3, 4</code>, because the iterator took a snapshot of the list first</button>
         <button class="quiz-option" data-choice="1">It raises an error as soon as the list changes size</button>
         <button class="quiz-option" data-choice="2"><code>1, 3, 4</code>, because removing <code>1</code> slides <code>2</code> into the slot the cursor has already passed</button>
-        <div class="quiz-explain">The list iterator holds an index into a list it doesn't own. After the removal, index 1 holds <code>3</code>, so <code>2</code> is never visited and nothing complains. Loop over a copy, <code>for x in xs[:]</code>, when you need to remove while iterating.</div>
+        <div class="quiz-explain">The list iterator holds an index into a list that can change under it. After the removal, index 1 holds <code>3</code>, so <code>2</code> is never visited and nothing complains. Loop over a copy, <code>for x in xs[:]</code>, when you need to remove while iterating.</div>
       </div>
 
       <div class="quiz-card" data-answer="1">
-        <div class="quiz-card__q">6. <code>g = (x for x in [1, 2, 3])</code>, then <code>sum(g)</code>, then <code>list(g)</code>. What does the second call return?</div>
+        <div class="quiz-card__q">5. <code>g = (x for x in [1, 2, 3])</code>, then <code>sum(g)</code>, then <code>list(g)</code>. What does the second call return?</div>
         <button class="quiz-option" data-choice="0"><code>[1, 2, 3]</code>, because the generator restarts for each consumer</button>
         <button class="quiz-option" data-choice="1"><code>[]</code>, because <code>sum</code> drained the generator, and a generator doesn't rewind</button>
         <button class="quiz-option" data-choice="2">A <code>StopIteration</code> error escapes to your code</button>
