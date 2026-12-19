@@ -131,8 +131,8 @@ greet = shout(greet)`,
           ],
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 3, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'new',
+            { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 2, mutable: false, state: 'normal', note: 'held by the name greet and by the cell; func in the frame reads it through the cell' },
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 2, mutable: true, state: 'new',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -164,7 +164,7 @@ greet = shout(greet)`,
         },
       },
       {
-        title: 'The name <code>greet</code> is rebound, and that\'s the trick',
+        title: 'The name <code>greet</code> is rebound',
         desc: 'Assignment moves a nametag, just as in Session 01. <code>greet</code> now points at the wrapper. <strong>No name points at your original function any more.</strong> The only thing keeping it alive is the closure cell inside the wrapper. Call <code>greet("ada")</code> and you get <code>"HI ADA"</code>.',
         lines: [9],
         memory: {
@@ -255,8 +255,8 @@ def greet(name):
           ],
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 2, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'new',
+            { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 1, mutable: false, state: 'normal', note: 'the cell holds it; func in the frame reads it through that cell' },
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 2, mutable: true, state: 'new',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -285,27 +285,6 @@ def greet(name):
               note: 'still there, reachable only through the cell' },
           ],
           highlight: ['wrapperFn', 'greetFn'],
-        },
-      },
-      {
-        title: 'Say it in one sentence',
-        desc: '<code>@deco</code> above a <code>def</code> means <code>name = deco(name)</code>. Every later question (arguments, stacking, lost docstrings) is a question about that one line.',
-        lines: [6],
-        memory: {
-          frames: [{ name: 'global', vars: [
-            { name: 'shout', ref: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', state: 'normal' },
-            { name: 'greet', ref: 'wrapperFn', pyId: ADDRS.wrapperFn, type: 'function', state: 'normal' },
-          ]}],
-          heap: [
-            { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'wrapperFn', pyId: ADDRS.wrapperFn, type: 'function', value: 'wrapper(text)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'normal',
-              dictLabel: 'closure cell on wrapper', pairs: [
-                { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
-              ] },
-            { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 1, mutable: false, state: 'normal' },
-          ],
-          highlight: [],
         },
       },
     ],
@@ -337,12 +316,18 @@ def greet(name):
       },
       {
         title: 'Without help, the wrapper introduces itself as "wrapper"',
-        desc: 'Here is the plain wrapper before <code>wraps</code> runs. <code>help()</code>, tracebacks, log lines and debuggers all read these labels, so all of them would now say the wrong thing.',
+        desc: 'Here is the plain wrapper before <code>wraps</code> is applied. <code>help()</code> and documentation tools read these labels, so they would now say the wrong thing.',
         lines: [5, 6],
         memory: {
-          frames: [{ name: 'global', vars: [
-            { name: 'shout', ref: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', state: 'normal' },
-          ]}],
+          frames: [
+            { name: 'global', vars: [
+              { name: 'shout', ref: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', state: 'normal' },
+            ]},
+            { name: 'shout(func)', vars: [
+              { name: 'func', ref: 'greet3', pyId: ADDRS.greet3, type: 'function', state: 'normal' },
+              { name: 'wrapper', ref: 'wrapper3', pyId: ADDRS.wrapper3, type: 'function', state: 'new' },
+            ]},
+          ],
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'greet3', pyId: ADDRS.greet3, type: 'function', value: 'greet(name)', refcount: 1, mutable: false, state: 'normal',
@@ -392,7 +377,7 @@ def greet(name):
       },
       {
         title: 'It copies the labels across, and leaves a trail back',
-        desc: 'Five labels are copied: <code>__name__</code>, <code>__qualname__</code>, <code>__doc__</code>, <code>__module__</code> and <code>__annotations__</code>. It also sets <code>__wrapped__</code>, a direct reference to the function underneath, so tools can still find the real thing.',
+        desc: 'It copies the labels: <code>__name__</code>, <code>__qualname__</code>, <code>__doc__</code>, <code>__module__</code> and a couple more. It also sets <code>__wrapped__</code>, a direct reference to the function underneath, so tools can still find the real thing.',
         lines: [4, 5],
         memory: {
           frames: [
@@ -405,7 +390,7 @@ def greet(name):
           ],
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'greet3', pyId: ADDRS.greet3, type: 'function', value: 'greet(name)', refcount: 3, mutable: false, state: 'normal',
+            { id: 'greet3', pyId: ADDRS.greet3, type: 'function', value: 'greet(name)', refcount: 2, mutable: false, state: 'normal',
               dictLabel: 'function attributes', pairs: [
                 { key: '__name__', value: 'greet', type: 'str' },
                 { key: '__doc__', value: 'Say hello.', type: 'str' },
@@ -467,7 +452,7 @@ def ping():
     steps: [
       {
         title: 'Why three levels of <code>def</code>?',
-        desc: 'Because <code>@</code> only ever calls <em>one</em> thing with your function. If you also want to pass a <code>2</code>, something has to accept the <code>2</code> first and hand back a decorator. That\'s the extra layer, and nothing more.',
+        desc: 'Because <code>@</code> only ever calls <em>one</em> thing with your function. If you also want to pass a <code>2</code>, something has to accept the <code>2</code> first and hand back a decorator. That\'s the extra layer.',
         lines: [],
         memory: EMPTY,
       },
@@ -503,7 +488,7 @@ def ping():
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'int2', pyId: ADDRS.int2, type: 'int', value: 2, refcount: '∞', mutable: false, state: 'new',
               note: 'cached small int: CPython pre-creates -5 to 256 and never frees them' },
-            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 2, mutable: true, state: 'new',
               dictLabel: 'closure cell on decorator', pairs: [
                 { key: 'times', value: 2, type: 'int' },
               ] },
@@ -548,7 +533,7 @@ def ping():
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'decoFn', pyId: ADDRS.decoFn, type: 'function', value: 'decorator(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'pingFn', pyId: ADDRS.pingFn, type: 'function', value: 'ping()', refcount: 1, mutable: false, state: 'new' },
-            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 2, mutable: true, state: 'normal',
               dictLabel: 'closure cell on decorator', pairs: [
                 { key: 'times', value: 2, type: 'int' },
               ] },
@@ -558,7 +543,7 @@ def ping():
       },
       {
         title: '<code>wrapper</code> gets <em>two</em> remembered names',
-        desc: 'It uses <code>func</code> (from this frame) and <code>times</code> (from the frame above), so its closure holds both. This is what the extra layer was for: the argument you wrote in <code>@repeat(2)</code> travelled down two levels and is still there.',
+        desc: 'It uses <code>func</code> (from this frame) and <code>times</code> (from the frame above), so its closure holds two cells: a new one for <code>func</code>, and the same <code>times</code> cell <code>decorator</code> carries. This is what the extra layer was for: the argument you wrote in <code>@repeat(2)</code> travelled down two levels and is still there.',
         lines: [3, 4],
         memory: {
           frames: [
@@ -572,11 +557,15 @@ def ping():
           ],
           heap: [
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'pingFn', pyId: ADDRS.pingFn, type: 'function', value: 'ping()', refcount: 2, mutable: false, state: 'normal' },
-            { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'cell', refcount: 1, mutable: true, state: 'new',
-              dictLabel: 'closure cells on wrapper', pairs: [
-                { key: 'func', value: 'ping @ 0x7f9301c0', type: 'ref' },
+            { id: 'decoFn', pyId: ADDRS.decoFn, type: 'function', value: 'decorator(func)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 3, mutable: true, state: 'normal', note: 'one shared cell: decorator, its running frame and wrapper all hold it',
+              dictLabel: 'closure cell on decorator', pairs: [
                 { key: 'times', value: 2, type: 'int' },
+              ] },
+            { id: 'pingFn', pyId: ADDRS.pingFn, type: 'function', value: 'ping()', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'cell', refcount: 2, mutable: true, state: 'new',
+              dictLabel: 'closure cell on wrapper', pairs: [
+                { key: 'func', value: 'ping @ 0x7f9301c0', type: 'ref' },
               ] },
             { id: 'wrapper4', pyId: ADDRS.wrapper4, type: 'function', value: 'wrapper()', refcount: 1, mutable: false, state: 'new' },
           ],
@@ -596,10 +585,13 @@ def ping():
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'wrapper4', pyId: ADDRS.wrapper4, type: 'function', value: 'wrapper()', refcount: 1, mutable: false, state: 'mutated' },
             { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'cell', refcount: 1, mutable: true, state: 'normal',
-              dictLabel: 'closure cells on wrapper', pairs: [
+              dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'ping @ 0x7f9301c0', type: 'ref' },
-                { key: 'times', value: 2, type: 'int' },
               ] },
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 1, mutable: true, state: 'normal',
+              dictLabel: 'closure cell on wrapper', pairs: [
+                { key: 'times', value: 2, type: 'int' },
+              ], note: 'the same times cell; decorator is gone, so only wrapper holds it' },
             { id: 'pingFn', pyId: ADDRS.pingFn, type: 'function', value: 'ping()', refcount: 1, mutable: false, state: 'normal',
               note: 'your original body, held by the cell' },
           ],
@@ -731,7 +723,15 @@ def text():
             { id: 'boldFn', pyId: ADDRS.boldFn, type: 'function', value: 'bold(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'italicFn', pyId: ADDRS.italicFn, type: 'function', value: 'italic(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'boldW', pyId: ADDRS.boldW, type: 'function', value: 'bold wrapper', refcount: 1, mutable: false, state: 'mutated' },
+            { id: 'cellBd', pyId: ADDRS.cellBd, type: 'cell', refcount: 1, mutable: true, state: 'normal',
+              dictLabel: 'closure cell', pairs: [
+                { key: 'func', value: 'italic wrapper @ 0x7f940220', type: 'ref' },
+              ] },
             { id: 'italicW', pyId: ADDRS.italicW, type: 'function', value: 'italic wrapper', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'cellIt', pyId: ADDRS.cellIt, type: 'cell', refcount: 1, mutable: true, state: 'normal',
+              dictLabel: 'closure cell', pairs: [
+                { key: 'func', value: 'text @ 0x7f9401a0', type: 'ref' },
+              ] },
             { id: 'textFn', pyId: ADDRS.textFn, type: 'function', value: 'text()', refcount: 1, mutable: false, state: 'normal' },
           ],
           highlight: ['boldW'],
@@ -739,7 +739,7 @@ def text():
       },
       {
         title: 'Calling <code>text()</code> walks the chain outside-in',
-        desc: 'Bold runs, calls italic, which calls your function. The result comes back through the same chain in reverse: <code>&lt;b&gt;&lt;i&gt;hi&lt;/i&gt;&lt;/b&gt;</code>. Applied bottom-up, executed top-down, in one picture.',
+        desc: 'Bold runs, calls italic, which calls your function. The result comes back through the same chain in reverse: <code>&lt;b&gt;&lt;i&gt;hi&lt;/i&gt;&lt;/b&gt;</code>.',
         lines: [3, 8, 14],
         memory: {
           frames: [
@@ -756,7 +756,15 @@ def text():
           ],
           heap: [
             { id: 'boldW', pyId: ADDRS.boldW, type: 'function', value: 'bold wrapper', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'cellBd', pyId: ADDRS.cellBd, type: 'cell', refcount: 1, mutable: true, state: 'normal',
+              dictLabel: 'closure cell', pairs: [
+                { key: 'func', value: 'italic wrapper @ 0x7f940220', type: 'ref' },
+              ] },
             { id: 'italicW', pyId: ADDRS.italicW, type: 'function', value: 'italic wrapper', refcount: 2, mutable: false, state: 'normal' },
+            { id: 'cellIt', pyId: ADDRS.cellIt, type: 'cell', refcount: 1, mutable: true, state: 'normal',
+              dictLabel: 'closure cell', pairs: [
+                { key: 'func', value: 'text @ 0x7f9401a0', type: 'ref' },
+              ] },
             { id: 'textFn', pyId: ADDRS.textFn, type: 'function', value: 'text()', refcount: 2, mutable: false, state: 'normal',
               note: 'reached last, returns "hi"' },
           ],
