@@ -2622,9 +2622,6 @@ the same work took **0.95 s** serially and
 and `ProcessPoolExecutor` with an identical API. Write the code
 against one, swap the class name, and time both. That measurement beats any argument about what your bottleneck "should" be.
 
-**Thinking** does not overlap inside one interpreter: threads
-take turns at it. Only a second process adds a second core.
-
 **Neither** fixes an algorithm. Four processes on an
 *O(n²)* loop is still an *O(n²)* loop.
 
@@ -2943,7 +2940,7 @@ t1.join();  t2.join()
 5. **Thread-1 reads 0, and the 5 ms tick no longer matters** The interpreter is still free to take the GIL away from Thread-1. It just has nobody useful to give it to. Thread-2 isn't asking for the GIL, it's asking for the lock. So Thread-1 keeps going.
 6. **Thread-1 writes 1 and leaves the block** The read, the add and the write all happened with the lock held, so no other thread could slip in between them. Leaving the with block calls release(), and because it's a with block, that happens even if the body raises.
 7. **Thread-2 takes the lock and does its whole deposit** It reads 1, not the stale 0 from the racy version, because it wasn't allowed to read until Thread-1 had finished writing. Same three operations, this time one after the other.
-8. **The balance is 2, and it will be 2 every single run** The racy version isn't always wrong. It's sometimes wrong, which is far harder to find. A lock makes the outcome the same every time, on every machine, at every thread count.
+8. **The balance is 2, and it will be 2 every run** The racy version isn't always wrong. It's sometimes wrong, which is far harder to find. A lock makes the outcome the same every time, on every machine, at every thread count.
 
 ### Demo 4 · Waiting vs computing
 
@@ -3027,7 +3024,7 @@ asyncio.run(main())
 3. **asyncio.run starts one event loop** The loop is an ordinary object on the heap, run by the thread you're already in. Its job is small and boring: keep a list of things that are ready, run one of them until it pauses, repeat.
 4. **Two coroutine objects appear, and not one line of fetch has run** The two calls inside gather(...) are evaluated first, as arguments always are. Each produces a coroutine in the state CORO_CREATED. Forget to await one and Python will tell you: RuntimeWarning: coroutine 'fetch' was never awaited.
 5. **gather wraps each coroutine in a Task and gives it to the loop** A coroutine on its own does nothing. Something has to drive it. A Task is that driver, an object that holds a coroutine and asks the loop to keep stepping it. Both tasks are now in the loop's ready list.
-6. **Task-1 runs until its first await, then suspends** await asyncio.sleep(1) is a yield point, marked in your own source. The coroutine stops there, keeps its half-finished frame, and registers a timer with the loop. It moves to CORO_SUSPENDED.
+6. **Task-1 runs until its first await, then suspends** await asyncio.sleep(1) is a yield point, marked in your own source. The coroutine stops there, keeps its half-finished frame, and registers a timer with the loop. It moves to CORO_SUSPENDED. From here the panel leaves out the two Task objects and shows the coroutines they drive.
 7. **The loop doesn't wait for it. It starts Task-2 straight away** Nobody was pre-empted. Task-1 chose to pause at a point you can see in the source. Now two coroutines are suspended, both timers are running, and there's still one thread.
 8. **One second later both timers fire and each coroutine resumes where it stopped** The loop hands control back into the middle of fetch, on line 4, with name still bound. Line 5 runs and each coroutine returns its string, reaching CORO_CLOSED.
 9. **Two one-second waits took one second, on one thread** gather hands back both results and main() carries on at print(a, b). The finished coroutines are gone. Measured: 2.03 s awaiting them one after the other, 1.01 s through gather. The same win as threads on I/O, with no GIL hand-off and no locking, because nothing ever ran at the same time as anything else.
