@@ -1,6 +1,7 @@
 /* ============================================================
    SESSION 02: Functions, Scope & the Call Stack
-   Demos: call and return, local scope, mutable arguments, closures,
+   Demos: call and return, a call stack two frames deep, local scope,
+          mutable arguments, closures,
           mutable default arguments (and the None cure)
    ============================================================ */
 
@@ -26,7 +27,12 @@ const ADDRS = {
 
   addItemDef:   '0x7f2105f0',
   defaultBag:   '0x7f3300aa',
-  safeAddFn:    '0x7f210700',
+    safeAddFn:    '0x7f210700',
+
+  addFn2:       '0x7f210810',
+  doubleFn:     '0x7f210920',
+  int4:         '0x7f110040',
+  int8:         '0x7f110080',
   freshBag1:    '0x7f3300bb',
   freshBag2:    '0x7f3300cc',
 };
@@ -144,7 +150,7 @@ answer = add(2, 3)`,
       },
       {
         title: 'Summary: the desk is cleared, the objects on it are not',
-        desc: 'The frame is gone, so the <em>names</em> <code>a</code>, <code>b</code> and <code>total</code> are gone with it. Every object they pointed at is still where it was: <code>2</code>, <code>3</code> and <code>5</code> are cached ints that outlive any call. The only change in global is one new name, <code>answer</code>, pointing at the object the function handed back.',
+        desc: 'The frame is gone, and the <em>names</em> <code>a</code>, <code>b</code> and <code>total</code> went with it. The objects they pointed at are still there. Global has one new name, <code>answer</code>, pointing at the object the function handed back.',
         lines: [5],
         memory: {
           frames: [
@@ -160,6 +166,162 @@ answer = add(2, 3)`,
             { id: 'int5', pyId: ADDRS.int5, type: 'int', value: 5, refcount: '∞', mutable: false, state: 'normal' },
           ],
           highlight: ['int5'],
+        },
+      },
+    ],
+  },
+
+    stack: {
+    watch: 'Each call opens a frame on top of the one that called it. Returns clear them in reverse order.',
+    code: `def add(a, b):
+    return a + b
+
+def double(x):
+    return add(x, x)
+
+y = double(4)`,
+    steps: [
+      {
+        title: 'Initial state: one function will call another',
+        desc: 'So far each call has had one desk. Here <code>double</code> calls <code>add</code> before it can finish, so you\'ll see desks pile up.',
+        lines: [],
+        memory: EMPTY_MEMORY,
+      },
+      {
+        title: 'Two <code>def</code> lines, two function objects',
+        desc: 'Both bodies are stored for later. Nothing inside either function has run.',
+        lines: [1, 4],
+        memory: {
+          frames: [
+            { name: 'global', vars: [
+              { name: 'add', ref: 'addFn2', pyId: ADDRS.addFn2, type: 'function', state: 'new' },
+              { name: 'double', ref: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', state: 'new' },
+            ]},
+          ],
+          heap: [
+            { id: 'addFn2', pyId: ADDRS.addFn2, type: 'function', value: 'add(a, b)', refcount: 1, mutable: false, state: 'new' },
+            { id: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'new' },
+          ],
+          highlight: ['addFn2', 'doubleFn'],
+        },
+      },
+      {
+        title: '<code>double(4)</code> opens the first desk',
+        desc: 'A frame for <code>double</code> goes on top of global, with <code>x</code> pointing at <code>4</code>. The global line is now waiting for this call to come back.',
+        lines: [7],
+        memory: {
+          frames: [
+            { name: 'global', badge: 'waiting on double', vars: [
+              { name: 'add', ref: 'addFn2', pyId: ADDRS.addFn2, type: 'function', state: 'normal' },
+              { name: 'double', ref: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', state: 'normal' },
+            ]},
+            { name: 'double(x)', vars: [
+              { name: 'x', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'new' },
+            ]},
+          ],
+          heap: [
+            { id: 'addFn2', pyId: ADDRS.addFn2, type: 'function', value: 'add(a, b)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'int4', pyId: ADDRS.int4, type: 'int', value: 4, refcount: '∞', mutable: false, state: 'new', note: CACHED_INT_NOTE },
+          ],
+          highlight: ['int4'],
+        },
+      },
+      {
+        title: '<code>add(x, x)</code> opens a second desk on top',
+        desc: '<code>double</code> can\'t return yet, so it pauses halfway through line 5 and a desk for <code>add</code> goes on top. That pile is the <strong>call stack</strong>. Only the top desk runs. <code>a</code> and <code>b</code> both point at the same <code>4</code> as <code>x</code>.',
+        lines: [5],
+        memory: {
+          frames: [
+            { name: 'global', badge: 'waiting on double', vars: [
+              { name: 'add', ref: 'addFn2', pyId: ADDRS.addFn2, type: 'function', state: 'normal' },
+              { name: 'double', ref: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', state: 'normal' },
+            ]},
+            { name: 'double(x)', badge: 'waiting on add', vars: [
+              { name: 'x', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'normal' },
+            ]},
+            { name: 'add(a, b)', vars: [
+              { name: 'a', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'new' },
+              { name: 'b', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'new' },
+            ]},
+          ],
+          heap: [
+            { id: 'addFn2', pyId: ADDRS.addFn2, type: 'function', value: 'add(a, b)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'int4', pyId: ADDRS.int4, type: 'int', value: 4, refcount: '∞', mutable: false, state: 'normal' },
+          ],
+          highlight: ['int4'],
+        },
+      },
+      {
+        title: '<code>return a + b</code> hands <code>8</code> down one level',
+        desc: '<code>a + b</code> is <code>8</code>, another cached int. <code>return</code> passes that object to the desk underneath, the one paused on line 5.',
+        lines: [2],
+        memory: {
+          frames: [
+            { name: 'global', badge: 'waiting on double', vars: [
+              { name: 'add', ref: 'addFn2', pyId: ADDRS.addFn2, type: 'function', state: 'normal' },
+              { name: 'double', ref: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', state: 'normal' },
+            ]},
+            { name: 'double(x)', badge: 'waiting on add', vars: [
+              { name: 'x', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'normal' },
+            ]},
+            { name: 'add(a, b)', vars: [
+              { name: 'a', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'normal' },
+              { name: 'b', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'normal' },
+            ]},
+          ],
+          heap: [
+            { id: 'addFn2', pyId: ADDRS.addFn2, type: 'function', value: 'add(a, b)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'int4', pyId: ADDRS.int4, type: 'int', value: 4, refcount: '∞', mutable: false, state: 'normal' },
+            { id: 'int8', pyId: ADDRS.int8, type: 'int', value: 8, refcount: '∞', mutable: false, state: 'new', note: CACHED_INT_NOTE },
+          ],
+          highlight: ['int8'],
+        },
+      },
+      {
+        title: '<code>add</code>\'s desk is cleared and <code>double</code> carries on',
+        desc: 'The top desk is gone. <code>double</code> picks up line 5 where it paused, now holding the <code>8</code> that came back, and returns it straight away.',
+        lines: [5],
+        memory: {
+          frames: [
+            { name: 'global', badge: 'waiting on double', vars: [
+              { name: 'add', ref: 'addFn2', pyId: ADDRS.addFn2, type: 'function', state: 'normal' },
+              { name: 'double', ref: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', state: 'normal' },
+            ]},
+            { name: 'double(x)', vars: [
+              { name: 'x', ref: 'int4', pyId: ADDRS.int4, type: 'int', state: 'normal' },
+            ]},
+          ],
+          heap: [
+            { id: 'addFn2', pyId: ADDRS.addFn2, type: 'function', value: 'add(a, b)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'int4', pyId: ADDRS.int4, type: 'int', value: 4, refcount: '∞', mutable: false, state: 'normal' },
+            { id: 'int8', pyId: ADDRS.int8, type: 'int', value: 8, refcount: '∞', mutable: false, state: 'normal' },
+          ],
+          highlight: ['int8'],
+        },
+      },
+      {
+        title: 'Summary: last desk opened, first desk cleared',
+        desc: 'Both call desks are gone and <code>y</code> points at <code>8</code>. Calls pile up in the order they\'re made and come off in reverse. A traceback (Session 08) is a printout of this pile at the moment something went wrong.',
+        lines: [7],
+        memory: {
+          frames: [
+            { name: 'global', vars: [
+              { name: 'add', ref: 'addFn2', pyId: ADDRS.addFn2, type: 'function', state: 'normal' },
+              { name: 'double', ref: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', state: 'normal' },
+              { name: 'y', ref: 'int8', pyId: ADDRS.int8, type: 'int', state: 'new' },
+            ]},
+          ],
+          heap: [
+            { id: 'addFn2', pyId: ADDRS.addFn2, type: 'function', value: 'add(a, b)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'doubleFn', pyId: ADDRS.doubleFn, type: 'function', value: 'double(x)', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'int4', pyId: ADDRS.int4, type: 'int', value: 4, refcount: '∞', mutable: false, state: 'normal' },
+            { id: 'int8', pyId: ADDRS.int8, type: 'int', value: 8, refcount: '∞', mutable: false, state: 'normal' },
+          ],
+          highlight: ['int8'],
         },
       },
     ],
@@ -278,7 +440,7 @@ print(message)`,
   },
 
   mutableArgs: {
-    watch: 'The parameter points at the caller\'s list. <code>append</code> is visible outside. <code>items = ...</code> is not.',
+    watch: 'The parameter points at the caller\'s list, so <code>append</code> inside the function shows up outside.',
     code: `def add_item(items):
     items.append("notebook")
     return items
@@ -291,7 +453,7 @@ print(bag is same_bag)`,
     steps: [
       {
         title: 'Initial state: about to pass a list',
-        desc: 'Arguments are passed by object reference. The parameter name receives a reference to the same object the caller passed in.',
+        desc: 'A list goes into a function. Count how many list objects there are by the end.',
         lines: [],
         memory: EMPTY_MEMORY,
       },
@@ -451,7 +613,7 @@ value = counter()`,
       },
       {
         title: '<code>make_counter()</code> puts <code>count</code> in a cell, not on the desk',
-        desc: 'The call opens a desk for <code>make_counter</code>. But Python read the body at compile time and saw that <code>inc</code> uses <code>count</code>, so <code>count</code> is never stored on the desk. <code>count = 0</code> writes into a <strong>cell</strong>, a one-slot box that can outlive the desk. That\'s why <code>make_counter</code>\'s desk looks empty here.',
+        desc: 'The call opens a desk for <code>make_counter</code>. Python saw at compile time that <code>inc</code> uses <code>count</code>, so <code>count = 0</code> goes into a <strong>cell</strong>: a one-slot box that can outlive the desk. That\'s why the desk looks empty.',
         lines: [11, 2],
         memory: {
           frames: [
@@ -462,7 +624,7 @@ value = counter()`,
           ],
           heap: [
             { id: 'makeCounterFn', pyId: ADDRS.makeCounterFn, type: 'function', value: 'make_counter()', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'dict', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'new', pairs: [
+            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'cell', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'new', pairs: [
               { key: 'count', value: 0, type: 'int' },
             ], note: 'drawn as a box with one named slot; in CPython this is a cell object' },
           ],
@@ -484,7 +646,7 @@ value = counter()`,
           ],
           heap: [
             { id: 'makeCounterFn', pyId: ADDRS.makeCounterFn, type: 'function', value: 'make_counter()', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'dict', dictLabel: 'cell: one slot, holding count', refcount: 2, mutable: true, state: 'normal', pairs: [
+            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'cell', dictLabel: 'cell: one slot, holding count', refcount: 2, mutable: true, state: 'normal', pairs: [
               { key: 'count', value: 0, type: 'int' },
             ], note: 'refs went from 1 to 2: the running call holds it, and now inc holds it too' },
             { id: 'incFn', pyId: ADDRS.incFn, type: 'function', value: 'inc()', refcount: 1, mutable: false, state: 'new',
@@ -508,7 +670,7 @@ value = counter()`,
           ],
           heap: [
             { id: 'makeCounterFn', pyId: ADDRS.makeCounterFn, type: 'function', value: 'make_counter()', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'dict', dictLabel: 'cell: one slot, holding count', refcount: 2, mutable: true, state: 'normal', pairs: [
+            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'cell', dictLabel: 'cell: one slot, holding count', refcount: 2, mutable: true, state: 'normal', pairs: [
               { key: 'count', value: 0, type: 'int' },
             ] },
             { id: 'incFn', pyId: ADDRS.incFn, type: 'function', value: 'inc()', refcount: 2, mutable: false, state: 'normal',
@@ -528,7 +690,7 @@ value = counter()`,
           ]}],
           heap: [
             { id: 'makeCounterFn', pyId: ADDRS.makeCounterFn, type: 'function', value: 'make_counter()', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'dict', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'normal', pairs: [
+            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'cell', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'normal', pairs: [
               { key: 'count', value: 0, type: 'int' },
             ], note: 'the desk is gone; only inc still holds this box, so refs dropped back to 1' },
             { id: 'incFn', pyId: ADDRS.incFn, type: 'function', value: 'inc()', refcount: 1, mutable: false, state: 'normal',
@@ -551,9 +713,9 @@ value = counter()`,
           ],
           heap: [
             { id: 'makeCounterFn', pyId: ADDRS.makeCounterFn, type: 'function', value: 'make_counter()', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'dict', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'mutated', pairs: [
+            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'cell', dictLabel: 'cell: one slot, holding count', refcount: 2, mutable: true, state: 'mutated', pairs: [
               { key: 'count', value: 1, type: 'int' },
-            ], note: 'same box, same address, its one slot now points at 1' },
+            ], note: 'same box, same address, its one slot now points at 1. refs 2 while inc runs, because its frame borrows the cell' },
             { id: 'incFn', pyId: ADDRS.incFn, type: 'function', value: 'inc()', refcount: 1, mutable: false, state: 'normal' },
             { id: 'int1', pyId: ADDRS.int1, type: 'int', value: 1, refcount: '∞', mutable: false, state: 'new', note: CACHED_INT_NOTE },
           ],
@@ -572,7 +734,7 @@ value = counter()`,
           ]}],
           heap: [
             { id: 'makeCounterFn', pyId: ADDRS.makeCounterFn, type: 'function', value: 'make_counter()', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'dict', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'normal', pairs: [
+            { id: 'cellCount', pyId: ADDRS.cellCount, type: 'cell', dictLabel: 'cell: one slot, holding count', refcount: 1, mutable: true, state: 'normal', pairs: [
               { key: 'count', value: 1, type: 'int' },
             ], note: 'call counter() again and this same box goes to 2' },
             { id: 'incFn', pyId: ADDRS.incFn, type: 'function', value: 'inc()', refcount: 1, mutable: false, state: 'normal',
@@ -711,7 +873,7 @@ two = safe_add("y")`,
       },
       {
         title: '<code>safe_add("x")</code> builds a list inside the call',
-        desc: 'Here\'s the difference, on screen. <code>bag</code> arrives as <code>None</code>, the <code>if</code> is true, and line 10 runs <code>bag = []</code>: a brand-new list object at a brand-new address, belonging to this call alone.',
+        desc: '<code>bag</code> arrives as <code>None</code>, the <code>if</code> is true, and line 10 runs <code>bag = []</code>: a brand-new list object at a brand-new address, belonging to this call alone.',
         lines: [14, 9, 10, 11],
         memory: {
           frames: [
@@ -742,7 +904,7 @@ two = safe_add("y")`,
       },
       {
         title: 'Summary: one shared list, or a fresh one per call',
-        desc: '<code>safe_add("y")</code> runs line 10 again and gets a <em>second</em>, different list. Count the addresses. <code>first</code> and <code>second</code> are one object that keeps growing, while <code>one</code> and <code>two</code> are two separate objects. The rule behind both halves is the same: <code>def</code> runs its defaults once, so never let a mutable object be one.',
+        desc: '<code>safe_add("y")</code> runs line 10 again and gets a <em>second</em> list. <code>first</code> and <code>second</code> are one list that keeps growing. <code>one</code> and <code>two</code> are two separate lists. Defaults are built once, when <code>def</code> runs, so don\'t make a mutable one.',
         lines: [15, 10],
         memory: {
           frames: [{ name: 'global', vars: [

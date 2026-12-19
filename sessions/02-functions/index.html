@@ -252,7 +252,7 @@
       </p>
       <div class="session-meta">
         <div class="session-meta__item">~35 minutes</div>
-        <div class="session-meta__item">5 interactive demos</div>
+        <div class="session-meta__item">6 interactive demos</div>
         <div class="session-meta__item">Builds on Session 01</div>
       </div>
     </div>
@@ -330,10 +330,11 @@
 
       <div class="demo-selector">
         <button class="demo-pill active" data-demo="call">1 · Call and return</button>
-        <button class="demo-pill" data-demo="scope">2 · Local scope</button>
-        <button class="demo-pill" data-demo="mutableArgs">3 · Mutable arguments</button>
-        <button class="demo-pill" data-demo="closure">4 · Closures</button>
-        <button class="demo-pill" data-demo="defaultArgs">5 · Mutable defaults</button>
+        <button class="demo-pill" data-demo="stack">2 · Calls stack up</button>
+        <button class="demo-pill" data-demo="scope">3 · Local scope</button>
+        <button class="demo-pill" data-demo="mutableArgs">4 · Mutable arguments</button>
+        <button class="demo-pill" data-demo="closure">5 · Closures</button>
+        <button class="demo-pill" data-demo="defaultArgs">6 · Mutable defaults</button>
       </div>
 
       <div class="demo-watch" id="demoWatch"></div>
@@ -415,7 +416,7 @@
         You write <code>add(2, 3)</code> and expect an answer. Behind the scenes Python pulls up a short-lived desk, does the maths there, hands the answer back, and clears the desk. Local names live on that desk, and only for as long as it exists.
       </p>
       <p class="narrative-lede then-precise">
-        That desk is a <strong>frame</strong>. Python creates it on the call, runs the body inside it, then removes it on return. Every time, without exception. The objects that were on it can outlive it, but the frame itself never does.
+        That desk is a <strong>frame</strong>. Python creates it on the call, runs the body inside it, then removes it on return. The objects on it can outlive it.
       </p>
 
       <div class="flow-grid">
@@ -438,7 +439,7 @@
           <div class="section-label">Step 3</div>
           <h3>Return path</h3>
           <p>
-            <code>return</code> hands an object back to the caller, and then the frame is removed, always. If an inner function captured a name, that one name lives on in a separate little box the inner function carries. The desk is still cleared.
+            <code>return</code> hands an object back to the caller, and then the frame is removed.
           </p>
         </div>
       </div>
@@ -448,8 +449,7 @@
         <div>
           <div class="callout__title">A frame is Python's desk for one call</div>
           <div class="callout__body">
-            A frame is where Python tracks the local names of one call, the line it is currently on,
-            and the way back to the caller. The exact low-level layout belongs to the runtime, but the mental model is stable. Each active call has its own frame, calls stack up, and the top frame is the one running right now.
+            A frame holds three things for one call: its local names, the line it is on, and the way back to the caller. Each active call has its own frame, and the top frame is the one running right now.
           </div>
         </div>
       </div>
@@ -470,7 +470,7 @@
         </p>
 
         <p>
-          Here are all four rings in one program. There's nothing special about <code>len</code>. It's just a name, and Python has to walk out to the last ring to find it:
+          Here are all four rings in one program. <code>len</code> is just a name like any other, and Python walks out to the last ring to find it:
         </p>
 
         <div class="code-block">
@@ -503,7 +503,7 @@
           </div>
           <div class="lookup-path__step is-miss">
             <span class="lookup-path__where">E · outer</span>
-            <span>the enclosing function, which holds <code>rate</code> (that one <em>is</em> found this way)</span>
+            <span>the enclosing function, which holds <code>rate</code> but not <code>len</code></span>
             <span class="lookup-path__result">miss</span>
           </div>
           <div class="lookup-path__step is-miss">
@@ -519,40 +519,12 @@
         </div>
 
         <p>
-          <code>rate</code> stops at ring E and <code>TAX</code> stops at ring G. That E ring isn't a footnote. It's the machinery behind closures, which demo 4 takes apart. And because the last ring is a real namespace you can shadow, writing <code>list = [1, 2]</code> at the top of a file hides the built-in <code>list</code> for the rest of that module.
+          <code>rate</code> stops at ring E and <code>TAX</code> stops at ring G. The E ring is what makes closures work, and demo 5 takes it apart.
         </p>
 
-        <div class="rule-grid">
-          <div class="rule-card">
-            <div class="rule-card__label">Reading</div>
-            <h3>Name lookup searches outward</h3>
-            <p>
-              If a name is not found in the local frame, Python looks in enclosing scopes, then globals,
-              then built-ins. That is why a function can read a global constant.
-            </p>
-          </div>
-          <div class="rule-card">
-            <div class="rule-card__label">Assigning</div>
-            <h3>Assignment creates a local name by default</h3>
-            <p>
-              If you assign to <code>message</code> inside a function, Python treats it as local unless
-              you declare <code>global message</code> or <code>nonlocal message</code>.
-            </p>
-          </div>
         </div>
 
-        <div class="callout callout--warn">
-          <div class="callout__icon">Care</div>
-          <div>
-            <div class="callout__title">Same spelling does not mean same variable</div>
-            <div class="callout__body">
-              A global <code>message</code> and a local <code>message</code> can both exist at the same time.
-              They are different names in different frames. The animation above shows both names pointing
-              to different string objects.
-            </div>
-          </div>
-        </div>
-      </div>
+      
 
       <div id="arguments">
         <div class="section-divider"><div class="section-divider__label">Arguments</div></div>
@@ -562,7 +534,7 @@
           Passing a list into a function is like handing someone your notebook rather than a photocopy. If they write on a page, you'll see it. If they put the notebook down and pick up a new one, yours is unchanged.
         </p>
         <p class="then-precise">
-          When you call <code>add_item(bag)</code>, Python doesn't copy the list. It binds the local name <code>items</code> to the same object <code>bag</code> already refers to. Mutation is visible to the caller. Rebinding the parameter isn't.
+          When you call <code>add_item(bag)</code>, Python doesn't copy the list. It binds the local name <code>items</code> to the same object <code>bag</code> already refers to.
         </p>
 
         <div style="overflow-x:auto">
@@ -656,9 +628,7 @@
         </div>
 
         <p>
-          Nothing here changes the model. However an object arrives, the result is the same:
-          a local name on the call's desk, pointing at an object the caller already had.
-          <code>*extras</code> and <code>**tags</code> are the one exception worth noting. Those two objects, a fresh tuple and a fresh dict, really are built for that one call.
+          However an object arrives, the result is the same: a local name on the call's desk, pointing at an object the caller already had. The one exception is <code>*extras</code> and <code>**tags</code>: Python packs the leftovers into a new tuple and a new dict for that call.
         </p>
       </div>
 
@@ -670,8 +640,8 @@
           Usually, when a function finishes, the desk is cleared and its notes go with it. A closure is the exception. Before the outer desk is cleared, the inner function takes one note along and keeps it in its pocket.
         </p>
         <p class="then-precise">
-          That pocket is real and it has a name. When Python compiles an outer function
-          and sees that an inner one uses one of its names, it doesn't store that name on the desk at all. It puts it in a <strong>cell</strong>, a one-slot box that the inner function object holds a reference to. You can look at them:
+          The pocket is called a <strong>cell</strong>. When Python compiles an outer function
+          and sees that an inner one uses one of its names, it keeps that name in a cell instead of on the desk: a one-slot box that the inner function object holds a reference to. You can look at them:
           <code>inc.__closure__</code> is a tuple of cells, one per captured name, and
           <code>inc.__closure__[0].cell_contents</code> is the value in the first one.
           The frame is still removed on return. Only the cells survive.
@@ -685,7 +655,7 @@
               Reading an outer name needs no declaration. That's the <strong>E</strong> in LEGB, the enclosing ring. <code>nonlocal count</code> is only needed to <em>assign</em>:
               without it, <code>count = count + 1</code> would make a brand-new local name inside
               <code>inc</code> (and fail, because it would be read before assignment). With it,
-              both the read and the write go straight to the shared cell. Step demo 4 and watch
+              both the read and the write go straight to the shared cell. Step demo 5 and watch
               <code>inc()</code>'s desk: it stays empty, because <code>inc</code> has no locals at all.
             </div>
           </div>
@@ -699,7 +669,7 @@
               <code>fs = [lambda: i for i in range(3)]</code> then <code>[f() for f in fs]</code>
               gives <code>[2, 2, 2]</code>, not <code>[0, 1, 2]</code>. All three functions share
               <em>one</em> cell for <code>i</code>, and by the time you call them the loop has
-              finished and that cell holds <code>2</code>. This is the closure bug people actually hit: callbacks registered in a loop all firing with the last value. The fix is to
+              finished and that cell holds <code>2</code>. You'll meet this with callbacks registered in a loop: they all fire with the last value. The fix is to
               copy the value at definition time with a default argument,
               <code>lambda i=i: i</code>, or with <code>functools.partial(lambda i: i, i)</code>.
               Both give <code>[0, 1, 2]</code>.
@@ -707,39 +677,7 @@
           </div>
         </div>
 
-        <h3>What you should understand by the end</h3>
-        <div style="overflow-x:auto">
-          <table class="comparison-table">
-            <thead>
-              <tr>
-                <th>Concept</th>
-                <th>Plain-English meaning</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Function object</strong></td>
-                <td>The object created by <code>def</code>; a name can point to it like any other object.</td>
-              </tr>
-              <tr>
-                <td><strong>Frame</strong></td>
-                <td>The temporary desk (one namespace) belonging to one active call.</td>
-              </tr>
-              <tr>
-                <td><strong>Local scope</strong></td>
-                <td>The names that belong to a particular call frame.</td>
-              </tr>
-              <tr>
-                <td><strong>Argument passing</strong></td>
-                <td>Parameter names are bound to the objects supplied by the caller.</td>
-              </tr>
-              <tr>
-                <td><strong>Closure</strong></td>
-                <td>An inner function object plus the <strong>cells</strong> holding the outer names it captured. Reachable at <code>fn.__closure__</code>.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        
       </div>
 
       <div id="defaults">
@@ -747,7 +685,7 @@
         <h2>Mutable defaults are created once</h2>
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
-          The empty list in <code>def add_item(item, bag=[])</code> is packed when you <em>write</em> the function, not each time you call it. Every call that skips
+          The empty list in <code>def add_item(item, bag=[])</code> is made once, when the <code>def</code> line runs, not each time you call it. Every call that skips
           <code>bag</code> reuses that one list, so it keeps growing.
         </p>
         <p class="then-precise">
@@ -760,7 +698,6 @@
             <div class="callout__body">
               Use <code>None</code> as the default and create a new list inside the function:
               <code>def add_item(item, bag=None):</code> then <code>if bag is None: bag = []</code>.
-              Immutable defaults such as numbers and strings are safe to share.
             </div>
           </div>
         </div>
@@ -787,7 +724,7 @@
         <h2>Five ways this goes wrong</h2>
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
-          Each of these comes from forgetting one of the three desk rules: a call gets its own desk, assignment writes on the desk you're at, and the desk is cleared on the way out.
+          Most of these come down to two questions: which desk is this name on, and what object did the call hand back?
         </p>
 
         <div class="mistake-list">
@@ -798,8 +735,7 @@
               function, fails with <code>UnboundLocalError: cannot access local variable 'count'
               where it is not associated with a value</code> (Python 3.10 words it
               <em>referenced before assignment</em>). Because the function <em>assigns</em>
-              to <code>count</code>, Python decided at compile time that <code>count</code> is local to that desk, and the read on the right-hand side happens before anything was written there. Declare <code>global count</code> if you really mean the module name, or, more
-              often, return the new value instead of reaching outside.
+              to <code>count</code>, Python decided at compile time that <code>count</code> is local to that desk, and the read on the right-hand side happens before anything was written there. Declare <code>global count</code> if you mean the module name. More often, return the new value instead.
             </p>
           </div>
           <div class="mistake-item">
@@ -812,10 +748,7 @@
           <div class="mistake-item">
             <h3>A mutable default argument</h3>
             <p>
-              <code>def add_item(item, bag=[])</code> creates one list when the <code>def</code> runs
-              and hands it to every call that omits <code>bag</code>. Demo 5 shows it growing across
-              calls. The fix is the pattern above: default to <code>None</code> and build the list
-              inside the call.
+              One list, made when the <code>def</code> runs, shared by every call that leaves out <code>bag</code>. Demo 6 shows it growing. Default to <code>None</code> instead.
             </p>
           </div>
           <div class="mistake-item">
@@ -843,7 +776,7 @@
         <div class="callout callout--success">
           <div class="callout__icon">Check</div>
           <div>
-            <div class="callout__title">Two questions catch nearly all of it</div>
+            <div class="callout__title">Ask both questions</div>
             <div class="callout__body">
               <strong>Which desk is this name on?</strong> That finds the shadowed global and the <code>UnboundLocalError</code>. <strong>What object came back from the call?</strong> That finds the missing <code>return</code>, the shared default list and the function that was called by accident.
             </div>

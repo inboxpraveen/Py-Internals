@@ -236,6 +236,7 @@
 .type-chip--generator{ background: #F0FDFA; color: var(--clr-type-generator); border: 1px solid #99F6E4; }
 .type-chip--iterator { background: #ECFEFF; color: var(--clr-type-iterator); border: 1px solid #A5F3FC; }
 .type-chip--coroutine{ background: #E0F7FA; color: var(--clr-type-coroutine); border: 1px solid #9BE2EE; }
+.type-chip--cell     { background: #F5F5F4; color: var(--clr-type-cell); border: 1px solid #D6D3D1; }
 
 /* ── Callout Boxes ────────────────────────────────────────── */
 .callout {

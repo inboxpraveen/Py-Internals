@@ -135,6 +135,7 @@
   --clr-type-generator:#0F766E;
   --clr-type-iterator:#155E75;
   --clr-type-coroutine:#0E7490;
+  --clr-type-cell:    #57534E;
 
   /* Code panel */
   --clr-code-bg:     #1C2333;

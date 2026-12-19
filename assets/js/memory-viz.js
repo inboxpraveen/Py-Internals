@@ -374,7 +374,7 @@ PJ.MemoryViz = class {
 
     // Value / items. Class, instance, method, and generator objects
     // may show a type link, a short label, and optional key/value pairs.
-    const pairTypes = ['dict', 'class', 'instance', 'method', 'generator', 'iterator', 'function', 'coroutine'];
+    const pairTypes = ['dict', 'class', 'instance', 'method', 'generator', 'iterator', 'function', 'coroutine', 'cell'];
     if (obj.type === 'list' || obj.type === 'tuple' || obj.type === 'set') {
       el.appendChild(this._renderCollectionItems(obj));
     } else {

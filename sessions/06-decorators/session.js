@@ -132,7 +132,7 @@ greet = shout(greet)`,
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 3, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'dict', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'new',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -154,7 +154,7 @@ greet = shout(greet)`,
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 2, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -176,7 +176,7 @@ greet = shout(greet)`,
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'wrapperFn', pyId: ADDRS.wrapperFn, type: 'function', value: 'wrapper(text)', refcount: 1, mutable: false, state: 'mutated',
               note: 'greet points here now' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -256,7 +256,7 @@ def greet(name):
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'greetFn', pyId: ADDRS.greetFn, type: 'function', value: 'greet(name)', refcount: 2, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'dict', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'new',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -277,7 +277,7 @@ def greet(name):
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'wrapperFn', pyId: ADDRS.wrapperFn, type: 'function', value: 'wrapper(text)', refcount: 1, mutable: false, state: 'mutated' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -299,7 +299,7 @@ def greet(name):
           heap: [
             { id: 'shoutFn', pyId: ADDRS.shoutFn, type: 'function', value: 'shout(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'wrapperFn', pyId: ADDRS.wrapperFn, type: 'function', value: 'wrapper(text)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellBox', pyId: ADDRS.cellBox, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell on wrapper', pairs: [
                 { key: 'func', value: 'greet @ 0x7f9100c8', type: 'ref' },
               ] },
@@ -503,7 +503,7 @@ def ping():
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'int2', pyId: ADDRS.int2, type: 'int', value: 2, refcount: '∞', mutable: false, state: 'new',
               note: 'cached small int: CPython pre-creates -5 to 256 and never frees them' },
-            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'dict', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 1, mutable: true, state: 'new',
               dictLabel: 'closure cell on decorator', pairs: [
                 { key: 'times', value: 2, type: 'int' },
               ] },
@@ -523,7 +523,7 @@ def ping():
           heap: [
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'decoFn', pyId: ADDRS.decoFn, type: 'function', value: 'decorator(func)', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell on decorator', pairs: [
                 { key: 'times', value: 2, type: 'int' },
               ] },
@@ -548,7 +548,7 @@ def ping():
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'decoFn', pyId: ADDRS.decoFn, type: 'function', value: 'decorator(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'pingFn', pyId: ADDRS.pingFn, type: 'function', value: 'ping()', refcount: 1, mutable: false, state: 'new' },
-            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellDeco', pyId: ADDRS.cellDeco, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell on decorator', pairs: [
                 { key: 'times', value: 2, type: 'int' },
               ] },
@@ -573,7 +573,7 @@ def ping():
           heap: [
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'pingFn', pyId: ADDRS.pingFn, type: 'function', value: 'ping()', refcount: 2, mutable: false, state: 'normal' },
-            { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'dict', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'cell', refcount: 1, mutable: true, state: 'new',
               dictLabel: 'closure cells on wrapper', pairs: [
                 { key: 'func', value: 'ping @ 0x7f9301c0', type: 'ref' },
                 { key: 'times', value: 2, type: 'int' },
@@ -595,7 +595,7 @@ def ping():
           heap: [
             { id: 'repeatFn', pyId: ADDRS.repeatFn, type: 'function', value: 'repeat(times)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'wrapper4', pyId: ADDRS.wrapper4, type: 'function', value: 'wrapper()', refcount: 1, mutable: false, state: 'mutated' },
-            { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellWrap', pyId: ADDRS.cellWrap, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cells on wrapper', pairs: [
                 { key: 'func', value: 'ping @ 0x7f9301c0', type: 'ref' },
                 { key: 'times', value: 2, type: 'int' },
@@ -681,7 +681,7 @@ def text():
             { id: 'boldFn', pyId: ADDRS.boldFn, type: 'function', value: 'bold(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'italicFn', pyId: ADDRS.italicFn, type: 'function', value: 'italic(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'italicW', pyId: ADDRS.italicW, type: 'function', value: 'italic wrapper', refcount: 1, mutable: false, state: 'new' },
-            { id: 'cellIt', pyId: ADDRS.cellIt, type: 'dict', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellIt', pyId: ADDRS.cellIt, type: 'cell', refcount: 1, mutable: true, state: 'new',
               dictLabel: 'closure cell', pairs: [
                 { key: 'func', value: 'text @ 0x7f9401a0', type: 'ref' },
               ] },
@@ -703,12 +703,12 @@ def text():
             { id: 'boldFn', pyId: ADDRS.boldFn, type: 'function', value: 'bold(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'italicFn', pyId: ADDRS.italicFn, type: 'function', value: 'italic(func)', refcount: 1, mutable: false, state: 'normal' },
             { id: 'boldW', pyId: ADDRS.boldW, type: 'function', value: 'bold wrapper', refcount: 1, mutable: false, state: 'new' },
-            { id: 'cellBd', pyId: ADDRS.cellBd, type: 'dict', refcount: 1, mutable: true, state: 'new',
+            { id: 'cellBd', pyId: ADDRS.cellBd, type: 'cell', refcount: 1, mutable: true, state: 'new',
               dictLabel: 'closure cell', pairs: [
                 { key: 'func', value: 'italic wrapper @ 0x7f940220', type: 'ref' },
               ] },
             { id: 'italicW', pyId: ADDRS.italicW, type: 'function', value: 'italic wrapper', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'cellIt', pyId: ADDRS.cellIt, type: 'dict', refcount: 1, mutable: true, state: 'normal',
+            { id: 'cellIt', pyId: ADDRS.cellIt, type: 'cell', refcount: 1, mutable: true, state: 'normal',
               dictLabel: 'closure cell', pairs: [
                 { key: 'func', value: 'text @ 0x7f9401a0', type: 'ref' },
               ] },
