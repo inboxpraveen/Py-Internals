@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Python Modules and Imports: sys.modules, __main__, Circular Imports</title>
-  <meta name="description" content="What import really does: find a file, run it once, cache it in sys.modules and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break." />
+  <meta name="description" content="What import does: check sys.modules, find the file, cache a module, run it once and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break." />
   <meta name="theme-color" content="#1A6B5C" />
   <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg" />
   <link rel="icon" type="image/png" sizes="512x512" href="../../assets/images/icon-512.png" />
@@ -24,18 +24,18 @@
   <meta property="og:locale" content="en_GB" />
   <meta property="og:url" content="https://inboxpraveen.github.io/Py-Internals/sessions/09-modules/" />
   <meta property="og:title" content="Python Modules and Imports: sys.modules, __main__, Circular Imports" />
-  <meta property="og:description" content="What import really does: find a file, run it once, cache it in sys.modules and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break." />
+  <meta property="og:description" content="What import does: check sys.modules, find the file, cache a module, run it once and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break." />
   <meta property="og:image" content="https://inboxpraveen.github.io/Py-Internals/assets/images/og/09-modules.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Python Modules and Imports: sys.modules, __main__, Circular Imports on Py Internals" />
   <meta property="article:published_time" content="2026-10-17" />
-  <meta property="article:modified_time" content="2026-11-14" />
+  <meta property="article:modified_time" content="2026-12-19" />
   <meta property="article:section" content="Program structure" />
   <meta property="article:author" content="https://github.com/inboxpraveen" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Python Modules and Imports: sys.modules, __main__, Circular Imports" />
-  <meta name="twitter:description" content="What import really does: find a file, run it once, cache it in sys.modules and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break." />
+  <meta name="twitter:description" content="What import does: check sys.modules, find the file, cache a module, run it once and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break." />
   <meta name="twitter:image" content="https://inboxpraveen.github.io/Py-Internals/assets/images/og/09-modules.png" />
   <link rel="alternate" type="application/atom+xml" title="Py Internals sessions" href="https://inboxpraveen.github.io/Py-Internals/feed.xml" />
   <link rel="manifest" href="https://inboxpraveen.github.io/Py-Internals/manifest.webmanifest" />
@@ -52,7 +52,7 @@
       "mainEntityOfPage": "https://inboxpraveen.github.io/Py-Internals/sessions/09-modules/",
       "headline": "Session 09: Modules & Imports",
       "name": "Session 09: Modules & Imports",
-      "description": "What import really does: find a file, run it once, cache it in sys.modules and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break.",
+      "description": "What import does: check sys.modules, find the file, cache a module, run it once and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break.",
       "image": "https://inboxpraveen.github.io/Py-Internals/assets/images/og/09-modules.png",
       "author": {
         "@type": "Person",
@@ -74,7 +74,7 @@
         ]
       },
       "datePublished": "2026-10-17",
-      "dateModified": "2026-11-14",
+      "dateModified": "2026-12-19",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "license": "https://creativecommons.org/licenses/by-sa/4.0/",

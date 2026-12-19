@@ -470,7 +470,7 @@
         {
           "@type": "DefinedTerm",
           "name": "functools.wraps",
-          "description": "A decorator applied to a wrapper. It copies __name__, __qualname__, __doc__, __module__ and __annotations__ from the original function onto the wrapper, so tracebacks and help() keep telling the truth.",
+          "description": "A decorator applied to a wrapper. It copies __module__, __name__, __qualname__, __doc__, __annotations__ and __type_params__ from the original function onto the wrapper, so help() and anything that reads those names see the original. Tracebacks still say wrapper, because they read the code object's name. See Session 06.",
           "url": "https://inboxpraveen.github.io/Py-Internals/glossary.html#functools-wraps",
           "inDefinedTermSet": "https://inboxpraveen.github.io/Py-Internals/glossary.html"
         },
@@ -540,7 +540,7 @@
         {
           "@type": "DefinedTerm",
           "name": "Process",
-          "description": "A second operating-system process running a second interpreter, with its own heap and its own GIL. Two processes really do execute Python at the same instant. They share no objects at all, so anything passed between them is copied.",
+          "description": "A second operating-system process running a second interpreter, with its own heap and its own GIL. Two processes can execute Python at the same instant. They share no objects at all, so anything passed between them is copied.",
           "url": "https://inboxpraveen.github.io/Py-Internals/glossary.html#process",
           "inDefinedTermSet": "https://inboxpraveen.github.io/Py-Internals/glossary.html"
         },
@@ -554,7 +554,7 @@
         {
           "@type": "DefinedTerm",
           "name": "Start method",
-          "description": "How multiprocessing creates a child: spawn, fork or forkserver. Check yours with mp.get_start_method(). Where the child re-imports your module (spawn is the default on Windows and macOS), the if __name__ == \"__main__\": guard is required or the child spawns its own child.",
+          "description": "How multiprocessing creates a child: spawn, fork or forkserver. Check yours with mp.get_start_method(). Where the child re-imports your module (spawn is the default on Windows and macOS), the if __name__ == \"__main__\": guard is required. Without it the child re-runs the line that starts a process and stops with a RuntimeError.",
           "url": "https://inboxpraveen.github.io/Py-Internals/glossary.html#start-method",
           "inDefinedTermSet": "https://inboxpraveen.github.io/Py-Internals/glossary.html"
         },
