@@ -108,7 +108,7 @@ PAGES = [
         'id': '09-modules', 'num': '09', 'type': 'article', 'published': '2026-10-17', 'time': 'PT40M',
         'h1': 'Modules & Imports', 'section': 'Program structure',
         'title': 'Python Modules and Imports: sys.modules, __main__, Circular Imports',
-        'description': 'What import really does: find a file, run it once, cache it in sys.modules and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break.',
+        'description': 'What import does: check sys.modules, find the file, cache a module, run it once and bind a name. Why from-imports go stale, what __name__ is, and how circular imports break.',
         'teaches': ['what import does', 'module objects and their __dict__', 'sys.modules and the import cache', 'from-import versus import', 'the __name__ == "__main__" guard', 'circular imports', 'sys.path and shadowed modules', 'packages and __pycache__'],
     },
     {

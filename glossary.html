@@ -1045,7 +1045,7 @@
     </article>
     <article class="term" id="functools-wraps" data-terms="functools wraps __name__ __doc__ metadata">
       <h3><code>functools.wraps</code></h3>
-      <p>A decorator applied to a wrapper. It copies <code>__name__</code>, <code>__qualname__</code>, <code>__doc__</code>, <code>__module__</code> and <code>__annotations__</code> from the original function onto the wrapper, so tracebacks and <code>help()</code> keep telling the truth.</p>
+      <p>A decorator applied to a wrapper. It copies <code>__module__</code>, <code>__name__</code>, <code>__qualname__</code>, <code>__doc__</code>, <code>__annotations__</code> and <code>__type_params__</code> from the original function onto the wrapper, so <code>help()</code> and anything that reads those names see the original. Tracebacks still say <code>wrapper</code>, because they read the code object's name. See <a href="sessions/06-decorators/">Session 06</a>.</p>
     </article>
     <article class="term" id="wrapped" data-terms="__wrapped__ unwrap original">
       <h3><code>__wrapped__</code></h3>
@@ -1089,7 +1089,7 @@
     </article>
     <article class="term" id="process" data-terms="process multiprocessing separate memory address space second gil">
       <h3>Process</h3>
-      <p>A second operating-system process running a second interpreter, with its own heap and its own GIL. Two processes really do execute Python at the same instant. They share no objects at all, so anything passed between them is copied.</p>
+      <p>A second operating-system process running a second interpreter, with its own heap and its own GIL. Two processes can execute Python at the same instant. They share no objects at all, so anything passed between them is copied.</p>
     </article>
     <article class="term" id="pickling" data-terms="pickle pickling serialise copy arguments">
       <h3>Pickling</h3>
@@ -1097,7 +1097,7 @@
     </article>
     <article class="term" id="start-method" data-terms="spawn fork forkserver start method main guard">
       <h3>Start method</h3>
-      <p>How <code>multiprocessing</code> creates a child: <code>spawn</code>, <code>fork</code> or <code>forkserver</code>. Check yours with <code>mp.get_start_method()</code>. Where the child re-imports your module (<code>spawn</code> is the default on Windows and macOS), the <code>if __name__ == "__main__":</code> guard is required or the child spawns its own child.</p>
+      <p>How <code>multiprocessing</code> creates a child: <code>spawn</code>, <code>fork</code> or <code>forkserver</code>. Check yours with <code>mp.get_start_method()</code>. Where the child re-imports your module (<code>spawn</code> is the default on Windows and macOS), the <code>if __name__ == "__main__":</code> guard is required. Without it the child re-runs the line that starts a process and stops with a <code>RuntimeError</code>.</p>
     </article>
     <article class="term" id="event-loop" data-terms="event loop asyncio scheduler ready timers">
       <h3>Event loop</h3>

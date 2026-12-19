@@ -951,7 +951,7 @@
       <div class="session-card__body">
         <div class="session-card__title">Exceptions, Tracebacks &amp; Context Managers</div>
         <div class="session-card__desc">
-          What <code>raise</code> really does: an exception object climbs the call stack,
+          What <code>raise</code> does: an exception object climbs the call stack,
           clearing one frame at a time, until a handler stops it. Why <code>finally</code>
           runs past a <code>return</code>, what <code>with</code> calls for you, and how one
           error gets chained to another.
@@ -975,8 +975,8 @@
       <div class="session-card__body">
         <div class="session-card__title">Modules &amp; Imports</div>
         <div class="session-card__desc">
-          What <code>import</code> really does: it finds a file, runs it once into a module
-          object and caches it in <code>sys.modules</code>. Why a from-imported name goes
+          What <code>import</code> does: it checks <code>sys.modules</code>, finds the file, caches a
+          new module object and runs the file into it once. Why a from-imported name goes
           stale, what <code>__name__ == "__main__"</code> checks, and how circular imports
           and a stray <code>random.py</code> break a program.
         </div>
