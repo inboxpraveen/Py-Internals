@@ -92,11 +92,11 @@ function threadObj(id, pyId, label, opts) {
     classRef: { name: 'Thread', pyId: ADDRS.ThreadCls },
     dictLabel: 'instance __dict__',
     pairs: [
-      { key: '_target', value: o.target, type: 'ref' },
+      o.target ? { key: '_target', value: o.target, type: 'ref' } : null,
       o.ident
         ? { key: 'ident', value: o.ident, type: 'int' }
         : { key: 'ident', value: 'None', type: 'none' },
-    ],
+    ].filter(Boolean),
     note: o.note,
   };
 }
@@ -120,8 +120,8 @@ const DEMOS = {
     code: `import threading
 
 def work(name):
-    for i in range(3):
-        print(name, i)
+    for i in range(1_000_000):
+        pass
 
 t1 = threading.Thread(target=work, args=("A",))
 t2 = threading.Thread(target=work, args=("B",))
@@ -178,7 +178,7 @@ t2.join()`,
       },
       {
         title: '<code>t1.start()</code> asks the operating system for a real thread',
-        desc: 'Now <code>ident</code> has a number. An actual OS thread exists and is ready to run. But <code>start()</code> returns straight away to the main thread, which still holds the GIL, so Thread-1 is <strong>ready and not running</strong>. That gap is what this session is about.',
+        desc: 'Now <code>ident</code> has a number. An actual OS thread exists and is ready to run. <code>start()</code> waits until that thread has begun, so Thread-1 gets a few milliseconds into its loop before the main thread takes the GIL back. Now Thread-1 is <strong>ready and not running</strong>. That gap is what this session is about.',
         lines: [9],
         memory: {
           frames: [
@@ -190,12 +190,13 @@ t2.join()`,
             ]},
             { name: 'work(name="A")', badge: 'waiting for GIL', state: 'waiting', vars: [
               { name: 'name', value: 'A', type: 'str', inline: true, state: 'new' },
+              { name: 'i', value: 176458, type: 'int', inline: true, state: 'new' },
             ]},
           ],
           heap: [
             { id: 'workFn', pyId: ADDRS.workFn, type: 'function', value: 'work(name)', refcount: 3, mutable: false, state: 'normal' },
             threadObj('t1Obj', ADDRS.t1Obj, 'Thread-1 (work)', { target: 'work @ 0x7fa100a0', ident: 18708, state: 'mutated',
-              note: 'a real OS thread exists now, it just cannot execute Python yet' }),
+              note: 'a real OS thread, a little way into its loop, now waiting for the GIL' }),
             threadObj('t2Obj', ADDRS.t2Obj, 'Thread-2 (work)', { target: 'work @ 0x7fa100a0' }),
           ],
           highlight: ['t1Obj'],
@@ -203,7 +204,7 @@ t2.join()`,
       },
       {
         title: '<code>t2.start()</code>: three threads, still one GIL',
-        desc: 'Three OS threads now exist and all three are perfectly capable of running. The interpreter will let one of them execute Python at a time. The other two aren\'t paused by your code. They\'re parked by the runtime.',
+        desc: '<code>start()</code> waits for Thread-2 in the same way, and while the main thread waited, both threads had a turn. Three OS threads now exist and all three are capable of running. The interpreter will let one of them execute Python at a time. The other two aren\'t paused by your code. They\'re parked by the runtime.',
         lines: [10],
         memory: {
           frames: [
@@ -215,9 +216,11 @@ t2.join()`,
             ]},
             { name: 'work(name="A")', badge: 'waiting for GIL', state: 'waiting', vars: [
               { name: 'name', value: 'A', type: 'str', inline: true },
+              { name: 'i', value: 570832, type: 'int', inline: true, state: 'rebound' },
             ]},
             { name: 'work(name="B")', badge: 'waiting for GIL', state: 'waiting', vars: [
               { name: 'name', value: 'B', type: 'str', inline: true, state: 'new' },
+              { name: 'i', value: 174044, type: 'int', inline: true, state: 'new' },
             ]},
           ],
           heap: [
@@ -231,7 +234,7 @@ t2.join()`,
       },
       {
         title: '<code>t1.join()</code>: the main thread steps aside and the GIL moves',
-        desc: '<code>join()</code> means "wait here until that thread ends". Waiting isn\'t computing, so the main thread hands the GIL back before it parks. The interpreter gives it to Thread-1, which finally starts running your loop.',
+        desc: '<code>join()</code> means "wait here until that thread ends". Waiting isn\'t computing, so the main thread hands the GIL back before it parks. The interpreter gives it to Thread-1, which carries on with its loop.',
         lines: [11],
         memory: {
           frames: [
@@ -243,10 +246,11 @@ t2.join()`,
             ]},
             { name: 'work(name="A")', badge: 'running', state: 'running', vars: [
               { name: 'name', value: 'A', type: 'str', inline: true },
-              { name: 'i', value: 0, type: 'int', inline: true, state: 'new' },
+              { name: 'i', value: 612904, type: 'int', inline: true, state: 'rebound' },
             ]},
             { name: 'work(name="B")', badge: 'waiting for GIL', state: 'waiting', vars: [
               { name: 'name', value: 'B', type: 'str', inline: true },
+              { name: 'i', value: 174044, type: 'int', inline: true },
             ]},
           ],
           heap: [
@@ -259,7 +263,7 @@ t2.join()`,
       },
       {
         title: 'Five milliseconds later, the GIL is taken away mid-loop',
-        desc: 'Thread-1 didn\'t finish and didn\'t ask to stop. The interpreter asked it to drop the lock at the next safe point, the jump back to the top of the <code>for</code> loop. Its frame is still there, with <code>i</code> frozen at <code>1</code>. Thread-2 starts from the beginning.',
+        desc: 'Thread-1 didn\'t finish and didn\'t ask to stop. The interpreter asked it to drop the lock at the next safe point, the jump back to the top of the <code>for</code> loop. Its frame is still there, with <code>i</code> frozen where it stopped. Thread-2 carries on from where it was.',
         lines: [4, 5],
         memory: {
           frames: [
@@ -271,11 +275,11 @@ t2.join()`,
             ]},
             { name: 'work(name="A")', badge: 'waiting for GIL', state: 'waiting', vars: [
               { name: 'name', value: 'A', type: 'str', inline: true },
-              { name: 'i', value: 1, type: 'int', inline: true, state: 'rebound' },
+              { name: 'i', value: 731455, type: 'int', inline: true },
             ]},
             { name: 'work(name="B")', badge: 'running', state: 'running', vars: [
               { name: 'name', value: 'B', type: 'str', inline: true },
-              { name: 'i', value: 0, type: 'int', inline: true, state: 'new' },
+              { name: 'i', value: 230118, type: 'int', inline: true, state: 'rebound' },
             ]},
           ],
           heap: [
@@ -289,7 +293,7 @@ t2.join()`,
       },
       {
         title: 'The lock keeps changing hands until both loops are done',
-        desc: 'That is the mechanism, all of it. The two loops <em>interleave</em>, so their output lines mix, but they never overlap: at no instant are two threads executing Python bytecode. The work took as long as doing it one after the other, plus the cost of all that swapping.',
+        desc: 'The two loops <em>interleave</em>, but they never overlap: at no instant are two threads executing Python bytecode. The work takes as long as doing it one after the other.',
         lines: [4, 5],
         memory: {
           frames: [
@@ -301,11 +305,11 @@ t2.join()`,
             ]},
             { name: 'work(name="A")', badge: 'running', state: 'running', vars: [
               { name: 'name', value: 'A', type: 'str', inline: true },
-              { name: 'i', value: 2, type: 'int', inline: true, state: 'rebound' },
+              { name: 'i', value: 948020, type: 'int', inline: true, state: 'rebound' },
             ]},
             { name: 'work(name="B")', badge: 'waiting for GIL', state: 'waiting', vars: [
               { name: 'name', value: 'B', type: 'str', inline: true },
-              { name: 'i', value: 1, type: 'int', inline: true },
+              { name: 'i', value: 651337, type: 'int', inline: true },
             ]},
           ],
           heap: [
@@ -330,10 +334,10 @@ t2.join()`,
             ]},
           ],
           heap: [
-            { id: 'workFn', pyId: ADDRS.workFn, type: 'function', value: 'work(name)', refcount: 3, mutable: false, state: 'normal' },
-            threadObj('t1Obj', ADDRS.t1Obj, 'Thread-1 (work)', { target: 'work @ 0x7fa100a0', ident: 18708,
-              note: 'object alive, OS thread finished, and repr now says "stopped"' }),
-            threadObj('t2Obj', ADDRS.t2Obj, 'Thread-2 (work)', { target: 'work @ 0x7fa100a0', ident: 18709 }),
+            { id: 'workFn', pyId: ADDRS.workFn, type: 'function', value: 'work(name)', refcount: 1, mutable: false, state: 'normal' },
+            threadObj('t1Obj', ADDRS.t1Obj, 'Thread-1 (work)', { ident: 18708,
+              note: 'object alive, OS thread finished: run() deleted _target, and repr now says "stopped"' }),
+            threadObj('t2Obj', ADDRS.t2Obj, 'Thread-2 (work)', { ident: 18709 }),
           ],
           highlight: [],
         },
@@ -403,7 +407,7 @@ t1.join();  t2.join()`,
             { name: 'deposit()', badge: 'waiting for GIL', state: 'waiting', vars: [] },
           ],
           heap: [
-            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 3, mutable: true, state: 'normal',
+            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 1, mutable: true, state: 'normal',
               classRef: { name: 'Account', pyId: ADDRS.AccountCls },
               dictLabel: 'instance __dict__',
               pairs: [{ key: 'balance', value: 0, type: 'int' }] },
@@ -429,7 +433,7 @@ t1.join();  t2.join()`,
             { name: 'deposit()', badge: 'waiting for GIL', state: 'waiting', vars: [] },
           ],
           heap: [
-            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 3, mutable: true, state: 'normal',
+            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 1, mutable: true, state: 'normal',
               classRef: { name: 'Account', pyId: ADDRS.AccountCls },
               dictLabel: 'instance __dict__',
               pairs: [{ key: 'balance', value: 0, type: 'int' }],
@@ -456,7 +460,7 @@ t1.join();  t2.join()`,
             { name: 'deposit()', badge: 'running', state: 'running', vars: [] },
           ],
           heap: [
-            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 3, mutable: true, state: 'normal',
+            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 1, mutable: true, state: 'normal',
               classRef: { name: 'Account', pyId: ADDRS.AccountCls },
               dictLabel: 'instance __dict__',
               pairs: [{ key: 'balance', value: 0, type: 'int' }] },
@@ -485,7 +489,7 @@ t1.join();  t2.join()`,
             ]},
           ],
           heap: [
-            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 3, mutable: true, state: 'mutated',
+            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 1, mutable: true, state: 'mutated',
               classRef: { name: 'Account', pyId: ADDRS.AccountCls },
               dictLabel: 'instance __dict__',
               pairs: [{ key: 'balance', value: 1, type: 'int' }],
@@ -512,7 +516,7 @@ t1.join();  t2.join()`,
             { name: 'deposit()', badge: 'finished', state: 'waiting', vars: [] },
           ],
           heap: [
-            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 3, mutable: true, state: 'mutated',
+            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 1, mutable: true, state: 'mutated',
               classRef: { name: 'Account', pyId: ADDRS.AccountCls },
               dictLabel: 'instance __dict__',
               pairs: [{ key: 'balance', value: 1, type: 'int' }],
@@ -535,7 +539,7 @@ t1.join();  t2.join()`,
             ]},
           ],
           heap: [
-            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 3, mutable: true, state: 'normal',
+            { id: 'acctObj', pyId: ADDRS.acctObj, type: 'instance', value: 'Account()', refcount: 1, mutable: true, state: 'normal',
               classRef: { name: 'Account', pyId: ADDRS.AccountCls },
               dictLabel: 'instance __dict__',
               pairs: [{ key: 'balance', value: 1, type: 'int' }],
@@ -751,7 +755,7 @@ t1.join();  t2.join()`,
       },
       {
         title: 'The balance is <code>2</code>, and it will be <code>2</code> every single run',
-        desc: 'That last part is what you were really buying. The racy version isn\'t always wrong. It\'s <em>sometimes</em> wrong, which is far harder to find. A lock makes the outcome the same every time, on every machine, at every thread count.',
+        desc: 'The racy version isn\'t always wrong. It\'s <em>sometimes</em> wrong, which is far harder to find. A lock makes the outcome the same every time, on every machine, at every thread count.',
         lines: [18],
         memory: {
           frames: [
@@ -823,7 +827,7 @@ for t in naps: t.join()`,
       },
       {
         title: '<code>burn</code> never waits, so it never volunteers the lock',
-        desc: 'There\'s no point in this loop where the thread has nothing to do. It only ever loses the GIL because the interpreter takes it, after 5 ms, at the jump back to the top of the loop. Then it has to queue up and get it again.',
+        desc: 'There\'s no point in this loop where the thread has nothing to do. It only loses the GIL when the interpreter takes it, after 5 ms, at the jump back to the top of the loop, and only if another thread is waiting. Then it has to queue up and get it again.',
         lines: [6, 7, 8, 9],
         memory: {
           frames: [
@@ -934,7 +938,7 @@ for t in naps: t.join()`,
       },
       {
         title: 'One second later they all wake up. Total elapsed: one second.',
-        desc: 'Four sleeps of one second finished in one second, not four. Measured on the machine this session was written on: <code>2.01 s</code> when run one after the other, <code>0.50 s</code> across four threads.',
+        desc: 'Four sleeps of one second finished in one second, not four. Measured: <code>4.00 s</code> one after the other, <code>1.00 s</code> across four threads.',
         lines: [13],
         memory: {
           frames: [
@@ -956,7 +960,7 @@ for t in naps: t.join()`,
       },
       {
         title: 'Now swap in <code>burn</code>, and the GIL is never free',
-        desc: 'Two compute threads never step aside, so the interpreter has to prise the lock away from each in turn. Only one runs at any instant, and all that swapping costs real time. On the same machine, <code>1.81 s</code> serial became <code>2.49 s</code> across two threads. Threads made the CPU work <em>slower</em>.',
+        desc: 'Two compute threads never step aside, so the interpreter has to prise the lock away from each in turn. Only one runs at any instant, so two threads take as long as doing the work twice in a row. Measured on Python 3.13: <code>0.95 s</code> serial, <code>0.94 s</code> across two threads. No speed-up at all.',
         lines: [8, 9],
         memory: {
           frames: [
@@ -1080,7 +1084,7 @@ if __name__ == "__main__":
       },
       {
         title: '<code>p.start()</code> launches a whole second Python',
-        desc: 'Two interpreter boxes now, and two GILs. The child re-imports your module to get at <code>child</code>, which is why the <code>if __name__ == "__main__":</code> guard on line 7 is not optional. Without it the child re-runs <code>p.start()</code> and spawns forever.',
+        desc: 'Two interpreter boxes now, and two GILs. The child re-imports your module to get at <code>child</code>, which is why the <code>if __name__ == "__main__":</code> guard on line 7 is not optional. Without it the child re-runs <code>p.start()</code> too, and fails with a <code>RuntimeError</code>.',
         lines: [10, 7],
         memory: {
           frames: [
@@ -1212,7 +1216,7 @@ if __name__ == "__main__":
       },
       {
         title: 'The parent prints <code>[1, 2, 3]</code>',
-        desc: 'This catches almost everybody once. The model that makes it obvious: a <code>Thread</code> shares your objects, a <code>Process</code> shares your <em>values</em>. To get something back, it has to travel, as a return value from a <code>Pool</code>, through a <code>Queue</code> or a <code>Pipe</code>, or in shared memory.',
+        desc: 'A <code>Thread</code> shares your objects. A <code>Process</code> shares your <em>values</em>. To get something back, it has to travel, as a return value from a <code>Pool</code>, through a <code>Queue</code> or a <code>Pipe</code>, or in shared memory.',
         lines: [12],
         memory: {
           frames: [
@@ -1234,7 +1238,7 @@ if __name__ == "__main__":
       },
       {
         title: 'And this is why processes fix CPU-bound work',
-        desc: 'Two interpreters means two GILs, which means two cores really running Python at once. The same benchmark as in demo 4: <code>1.81 s</code> serial, <code>2.49 s</code> on two threads, <code>1.08 s</code> on two processes. You pay for it in startup time and in copying everything you send.',
+        desc: 'Two interpreters means two GILs, which means two cores really running Python at once. The same benchmark as in demo 4: <code>0.95 s</code> serial, <code>0.94 s</code> on two threads, <code>0.69 s</code> on two processes, start-up included. You pay for it in startup time and in copying everything you send.',
         lines: [],
         memory: {
           frames: [
@@ -1301,7 +1305,7 @@ asyncio.run(main())`,
       },
       {
         title: '<code>asyncio.run</code> starts one event loop',
-        desc: 'The loop is an ordinary object living on the heap of the thread you\'re already in. Its job is small and boring: keep a list of things that are ready, run one of them until it pauses, repeat.',
+        desc: 'The loop is an ordinary object on the heap, run by the thread you\'re already in. Its job is small and boring: keep a list of things that are ready, run one of them until it pauses, repeat.',
         lines: [11],
         memory: {
           frames: [
@@ -1435,12 +1439,12 @@ asyncio.run(main())`,
       },
       {
         title: 'The loop doesn\'t wait for it. It starts Task-2 straight away',
-        desc: 'This is the trick, and it\'s nothing like a thread switch. Nobody was pre-empted. Task-1 <em>chose</em> to pause at a point you can see in the source. Now two coroutines are suspended, both timers are running, and there\'s still one thread.',
+        desc: 'Nobody was pre-empted. Task-1 <em>chose</em> to pause at a point you can see in the source. Now two coroutines are suspended, both timers are running, and there\'s still one thread.',
         lines: [4],
         memory: {
           frames: [
             runtime('MainThread', { free: true, check: 'one thread, no contention, nothing is computing' }),
-            { name: 'global', badge: 'parked in select()', state: 'blocked', vars: [
+            { name: 'global', badge: 'waiting for a timer', state: 'blocked', vars: [
               { name: 'fetch', ref: 'fetchFn', pyId: ADDRS.fetchFn, type: 'function', state: 'normal' },
               { name: 'main', ref: 'mainFn', pyId: ADDRS.mainFn, type: 'function', state: 'normal' },
             ]},
@@ -1505,24 +1509,28 @@ asyncio.run(main())`,
       },
       {
         title: 'Two one-second waits took one second, on one thread',
-        desc: 'Measured: <code>1.01 s</code> awaiting them one after the other, <code>0.50 s</code> through <code>gather</code>. The same win as threads on I/O, with no GIL hand-off and no locking, because nothing ever ran at the same time as anything else.',
-        lines: [8, 9],
+        desc: '<code>gather</code> hands back both results and <code>main()</code> carries on at <code>print(a, b)</code>. The finished coroutines are gone. Measured: <code>2.03 s</code> awaiting them one after the other, <code>1.01 s</code> through <code>gather</code>. The same win as threads on I/O, with no GIL hand-off and no locking, because nothing ever ran at the same time as anything else.',
+        lines: [9],
         memory: {
           frames: [
             runtime('MainThread'),
-            { name: 'global', badge: 'MainThread', state: 'running', vars: [
+            { name: 'global', badge: 'inside asyncio.run()', state: 'waiting', vars: [
               { name: 'fetch', ref: 'fetchFn', pyId: ADDRS.fetchFn, type: 'function', state: 'normal' },
               { name: 'main', ref: 'mainFn', pyId: ADDRS.mainFn, type: 'function', state: 'normal' },
             ]},
+            { name: 'main()', badge: 'resumed', state: 'running', vars: [
+              { name: 'a', ref: 'strOne', pyId: ADDRS.strOne, type: 'str', state: 'new' },
+              { name: 'b', ref: 'strTwo', pyId: ADDRS.strTwo, type: 'str', state: 'new' },
+            ]},
           ],
           heap: [
-            { id: 'strOne', pyId: ADDRS.strOne, type: 'str', value: 'ONE', refcount: 1, mutable: false, state: 'normal' },
-            { id: 'strTwo', pyId: ADDRS.strTwo, type: 'str', value: 'TWO', refcount: 1, mutable: false, state: 'new' },
-            { id: 'loopObj', pyId: ADDRS.loopObj, type: 'instance', value: 'EventLoop', refcount: 0, mutable: true, state: 'gc',
+            { id: 'loopObj', pyId: ADDRS.loopObj, type: 'instance', value: 'EventLoop', refcount: 3, mutable: true, state: 'normal',
               classRef: { name: 'ProactorEventLoop', pyId: '0x7fa60020' },
               dictLabel: 'loop state',
               pairs: [{ key: 'ready', value: '(nothing)', type: 'str' }],
-              note: 'asyncio.run closes the loop when main() returns' },
+              note: 'asyncio.run closes it when main() returns' },
+            { id: 'strOne', pyId: ADDRS.strOne, type: 'str', value: 'ONE', refcount: 1, mutable: false, state: 'normal' },
+            { id: 'strTwo', pyId: ADDRS.strTwo, type: 'str', value: 'TWO', refcount: 1, mutable: false, state: 'normal' },
           ],
           highlight: ['strOne', 'strTwo'],
         },

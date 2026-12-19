@@ -260,7 +260,7 @@
       <div class="session-hero__eyebrow">Runtime &middot; Session 07</div>
       <h1 class="session-hero__title">The GIL &amp; Concurrency</h1>
       <p class="session-hero__subtitle">
-        Python can start as many threads as you like, and will run one of them at a time. That single sentence explains why your threaded program got slower, why your counter came out one short, and why the fix is sometimes a lock, sometimes a second process, and sometimes neither. Here's the lock itself, and what it's actually protecting.
+        Python can start as many threads as you like, and will run one of them at a time. That explains why your threads didn't speed up your maths, why your counter came out one short, and why the fix is sometimes a lock and sometimes a second process.
       </p>
       <div class="session-meta">
         <div class="session-meta__item">~50 minutes</div>
@@ -321,15 +321,6 @@
         </div>
       </section>
 
-      <div class="demo-guide">
-        <div class="demo-guide__step"><span class="demo-guide__badge">1</span> Choose a demo</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">2</span> Step with <kbd>&rarr;</kbd> or Play</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">3</span> Watch who holds the lock</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">4</span> Read the model below</div>
-      </div>
 
       <div class="mem-legend" aria-label="How to read the memory diagram">
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--stack"></span> One frame per live thread: solid means running, dashed means waiting</div>
@@ -420,8 +411,7 @@
       <p class="in-plain">
         <span class="in-plain__label">In plain words</span>
         Imagine a room full of people and one microphone. Anyone can be in the room,
-        but only the person holding the microphone may speak. It looks like a strange
-        rule until you hear the room with four people talking at once. Python's microphone is called the <strong>Global Interpreter Lock</strong>, and the noise it prevents isn't people talking. It's threads editing the same numbers.
+        but only the person holding the microphone may speak. Python's microphone is called the <strong>Global Interpreter Lock</strong>, and what it prevents is threads editing the interpreter's own data at the same time.
       </p>
       <p class="narrative-lede then-precise">
         Every object in CPython carries a reference count, and Session 01 showed you it moving. Incrementing that count isn't one indivisible machine operation. It's a read, an add and a write. Two threads doing that at the same
@@ -461,7 +451,7 @@
         <div>
           <div class="callout__title">The GIL is a property of CPython, not of Python</div>
           <div class="callout__body">
-            The language doesn't require it. Jython and IronPython never had one, PyPy has one for the same reasons CPython does, and CPython itself can now be built without it (see <a href="#future">A future without it</a>). "Python is single-threaded" is wrong twice over. The threads are real OS threads, and the restriction belongs to one implementation.
+            The language doesn't require it. Jython and IronPython never had one, PyPy has one too, and CPython itself can now be built without it (see <a href="#future">A future without it</a>). The threads are real OS threads, and the restriction belongs to one implementation.
           </div>
         </div>
       </div>
@@ -500,7 +490,7 @@
           </div>
           <div class="lookup-path__step is-hit">
             <span class="lookup-path__where">Release</span>
-            <span>It drops the GIL and queues up again behind everybody else. Its frame, its locals and its half-finished line all stay exactly as they were.</span>
+            <span>It drops the GIL and waits to get it back. Its frame, its locals and its half-finished line all stay exactly as they were.</span>
             <span class="lookup-path__result">suspended</span>
           </div>
           <div class="lookup-path__step is-hit">
@@ -599,7 +589,7 @@
           <div>
             <div class="callout__title">A bug that appears one run in three is worse than one that appears every time</div>
             <div class="callout__body">
-              It passes your tests. It passes code review. It shows up as a support ticket six weeks later, on a busier machine, and it won't reproduce on yours. Don't reason about whether a switch <em>will</em> land in your gap. Remove the gap.
+              Don't reason about whether a switch <em>will</em> land in your gap. Remove the gap.
             </div>
           </div>
         </div>
@@ -675,7 +665,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
           <p>
             Write the <code>Account</code> class from Demo&nbsp;2, run it across four
             threads doing 100,000 deposits each, and print the total. Run it ten times.
-            Then wrap the line in <code>with lock:</code> and run it ten more times. The first set of numbers is the lesson.
+            Then wrap the line in <code>with lock:</code> and run it ten more times. 
           </p>
         </div>
       </div>
@@ -690,10 +680,10 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
         <p class="then-precise">
           A thread that blocks on I/O has released the GIL, so every other
           thread is free to run. Four one-second sleeps across four threads finished in
-          <strong>0.50&nbsp;s</strong> instead of <strong>2.01&nbsp;s</strong>. A thread
-          that computes never releases it voluntarily, so two of them simply take turns
-          and pay the swapping cost on top: the same work took <strong>1.81&nbsp;s</strong>
-          serially and <strong>2.49&nbsp;s</strong> across two threads.
+          <strong>1.00&nbsp;s</strong> instead of <strong>4.00&nbsp;s</strong>. A thread
+          that computes never releases it voluntarily, so two of them take turns:
+          the same work took <strong>0.95&nbsp;s</strong> serially and
+          <strong>0.94&nbsp;s</strong> across two threads. No speed-up at all.
         </p>
 
         <div style="overflow-x:auto">
@@ -747,18 +737,12 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
           </div>
         </div>
 
-        <div class="key-idea">
-          <div class="key-idea__icon">&darr;</div>
-          <p>
-            <strong>Waiting</strong> overlaps: threads and <code>asyncio</code> both turn
-            <em>n</em> waits into roughly one wait.
-          </p>
-        </div>
+        
         <div class="key-idea">
           <div class="key-idea__icon">&rarr;</div>
           <p>
             <strong>Thinking</strong> does not overlap inside one interpreter: threads
-            interleave it and add overhead. Only a second process adds a second core.
+            take turns at it. Only a second process adds a second core.
           </p>
         </div>
         <div class="key-idea">
@@ -775,10 +759,10 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
         <h2>A second process brings its own lock, and its own memory</h2>
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
-          If the trouble is that everyone is sharing one microphone, build a second room with its own. The catch is immediate and total: nothing said in one room is heard in the other. Anything you want the other room to know has to be written down, carried across, and read out again.
+          If the trouble is that everyone is sharing one microphone, build a second room with its own. The catch: nothing said in one room is heard in the other. Anything you want the other room to know has to be written down, carried across, and read out again.
         </p>
         <p class="then-precise">
-          <code>multiprocessing.Process</code> starts a second operating-system process running a second CPython interpreter, with its own heap and its own GIL. The two really do execute Python at the same instant. The benchmark that took <strong>1.81&nbsp;s</strong> serially and <strong>2.49&nbsp;s</strong> across two threads took <strong>1.08&nbsp;s</strong> across two processes.
+          <code>multiprocessing.Process</code> starts a second operating-system process running a second CPython interpreter, with its own heap and its own GIL. The two can execute Python at the same instant. The benchmark that took <strong>0.95&nbsp;s</strong> serially and <strong>0.94&nbsp;s</strong> across two threads took <strong>0.69&nbsp;s</strong> across two processes, start-up included.
           Arguments and results are <strong>pickled</strong> to bytes and rebuilt on the
           other side, so the child gets equal values at different addresses, never the
           same objects.
@@ -801,9 +785,8 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
 
         <h3>The guard is not optional</h3>
         <p>
-          To reach your <code>child</code> function, the new process has to import your module, which re-runs every line at the top level of it. Without the
-          guard, that includes the line that starts a process, so the child starts a
-          grandchild, and so on until something gives out.
+          To reach your function, the new process has to import your module, which re-runs every line at the top level of it. Without the
+          guard, that includes the line that starts a process, and the child stops with a <code>RuntimeError</code> instead of doing your work.
         </p>
 
         <div class="code-block">
@@ -858,12 +841,12 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
           </div>
           <div class="lookup-path__step is-miss">
             <span class="lookup-path__where">Large data</span>
-            <span><code>shared_memory</code> or a <code>Manager</code>, when copying is what is actually costing you.</span>
+            <span><code>shared_memory</code> or a <code>Manager</code>, when copying is what is costing you.</span>
             <span class="lookup-path__result">shared</span>
           </div>
           <div class="lookup-path__step is-miss">
             <span class="lookup-path__where">Never</span>
-            <span>Mutating a global and hoping. It works in your fork-based test on Linux and stops working elsewhere without telling you.</span>
+            <span>Mutating a global and hoping. The child changes its own copy, and the parent never sees it.</span>
             <span class="lookup-path__result">no</span>
           </div>
         </div>
@@ -895,7 +878,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
           running one until it hits an <code>await</code> that cannot complete
           immediately. At that point the coroutine suspends, keeping its frame, and the
           loop picks up the next ready one. Two one-second waits took
-          <strong>0.50&nbsp;s</strong> under <code>gather</code>, against <strong>1.01&nbsp;s</strong> awaited one after the other, on a single thread, with <code>threading.enumerate()</code> reporting only <code>MainThread</code>.
+          <strong>1.01&nbsp;s</strong> under <code>gather</code>, against <strong>2.03&nbsp;s</strong> awaited one after the other, on a single thread, with <code>threading.enumerate()</code> reporting only <code>MainThread</code>.
         </p>
 
         <div class="diagram-grid">
@@ -911,7 +894,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
             <h3>Coroutines are cooperative</h3>
             <p>
               A coroutine is only ever suspended at an <code>await</code>, a word you typed. Between two <code>await</code>s nothing else can run, so plain
-              read-modify-write of a local structure is safe without a lock.
+              read-modify-write of shared data is safe without a lock.
             </p>
           </div>
         </div>
@@ -930,7 +913,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
 
         <h3>The one mistake that undoes all of it</h3>
         <p>
-          There is one thread. A synchronous call that blocks it blocks the loop, and every other coroutine stops, including the ones that were just about to finish. This isn't a subtle performance issue. It turns a concurrent program back into a sequential one.
+          There is one thread. A synchronous call that blocks it blocks the loop, and every other coroutine stops, including the ones that were just about to finish. It turns a concurrent program back into a sequential one.
         </p>
 
         <div style="overflow-x:auto">
@@ -991,7 +974,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
           The microphone rule is finally being lifted. There is now a build of CPython
-          with no GIL at all, where threads really can compute at the same time. It's a big change, and it makes the mistakes in this session <em>more</em> likely to bite, not less.
+          with no GIL at all, where threads can compute at the same time. It's a big change, and it makes the mistakes in this session <em>more</em> likely to bite, not less.
         </p>
         <p class="then-precise">
           <a href="https://peps.python.org/pep-0703/" target="_blank" rel="noopener">PEP&nbsp;703</a>
@@ -1009,7 +992,6 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
             <p>
               Four threads on four cores computing at once, sharing objects directly,
               with none of the pickling that <code>multiprocessing</code> charges you.
-              That is what all the work was for.
             </p>
           </div>
           <div class="rule-card rule-card--rebind">
@@ -1035,8 +1017,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
         <div class="try-this">
           <div class="try-this__label">Try this in a REPL</div>
           <p>
-            <code>import sys; sys._is_gil_enabled()</code> exists from Python&nbsp;3.13 onwards, and raises <code>AttributeError</code> before that. On a normal build it prints <code>True</code>. Free-threaded builds are installed separately (on most platforms the executable has a <code>t</code> suffix, such as <code>python3.14t</code>) and print <code>False</code>. The same
-            script, two answers, and only one of them runs your threads in parallel.
+            <code>import sys; sys._is_gil_enabled()</code> exists from Python&nbsp;3.13 onwards, and raises <code>AttributeError</code> before that. On a normal build it prints <code>True</code>. Free-threaded builds are installed separately (on most platforms the executable has a <code>t</code> suffix, such as <code>python3.14t</code>) and print <code>False</code>. Only the second runs your threads in parallel.
           </p>
         </div>
       </div>
@@ -1049,8 +1030,8 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
           <div class="mistake-item">
             <h3>Adding threads to speed up a computation</h3>
             <p>
-              The classic. The work is pure Python, so every thread needs the GIL for
-              every bytecode, so they take turns and pay for the swapping on top. Measure before and after, and you'll usually find it got slower. Use processes,
+              The work is pure Python, so every thread needs the GIL for
+              every bytecode, so they take turns. Measure before and after and you'll find it's no faster. Use processes,
               or a library that releases the GIL, or a better algorithm.
             </p>
           </div>
@@ -1065,7 +1046,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
             <p>
               One <code>time.sleep</code>, one synchronous HTTP call or one long
               computation inside a coroutine stops every other coroutine dead. The
-              symptom is an async program that is exactly as fast as the sequential one
+              symptom is an async program that is no faster than the sequential one
               it replaced. Push the blocking part out with
               <code>asyncio.to_thread</code> or an executor.
             </p>
@@ -1082,14 +1063,14 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
           <div class="mistake-item">
             <h3>Never joining, or never awaiting</h3>
             <p>
-              A thread you don't <code>join()</code> may not have finished when you read its results. A coroutine you don't <code>await</code> never runs at all and only whispers a <code>RuntimeWarning</code>. In both cases the program produces an answer, which is why the bug survives so long.
+              A thread you don't <code>join()</code> may not have finished when you read its results. A coroutine you don't <code>await</code> never runs at all and only prints a <code>RuntimeWarning</code>. In both cases the program produces an answer, which is why the bug survives so long.
             </p>
           </div>
           <div class="mistake-item">
             <h3>Taking two locks in two different orders</h3>
             <p>
-              One thread holds A and wants B; another holds B and wants A; neither will
-              ever move again, and your program simply stops with no error at all. Fix it
+              One thread holds A and wants B. Another holds B and wants A. Neither will
+              ever move again, and your program stops with no error at all. Fix it
               by always taking locks in one fixed order, by holding one lock at a time, or
               by not sharing the state in the first place.
             </p>
@@ -1126,10 +1107,10 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
       <div class="quiz-card" data-answer="1">
         <div class="quiz-card__q">2. Four threads each run a tight loop of pure-Python arithmetic on a four-core machine. What happens?</div>
         <button class="quiz-option" data-choice="0">Roughly four times faster, one thread per core</button>
-        <button class="quiz-option" data-choice="1">No faster, and usually slower, because only one thread can execute bytecode at a time</button>
-        <button class="quiz-option" data-choice="2">Exactly the same speed, since the interpreter runs them in turn at no cost</button>
+        <button class="quiz-option" data-choice="1">No faster, because only one thread can execute bytecode at a time</button>
+        <button class="quiz-option" data-choice="2">About twice as fast, since the GIL is released between bytecodes</button>
         <div class="quiz-explain">
-          They interleave rather than overlap, and every handover costs something. Measured while writing this session, 1.81&nbsp;s serially became 2.49&nbsp;s across two threads. Processes are the fix.
+          They take turns rather than overlap. Measured on Python 3.13: 0.95&nbsp;s serially, 0.94&nbsp;s across two threads, 0.69&nbsp;s across two processes. Processes are the fix.
         </div>
       </div>
 
@@ -1140,7 +1121,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
         <button class="quiz-option" data-choice="2">Always <code>1</code>, because the second write always overwrites the first</button>
         <div class="quiz-explain">
           The GIL keeps one bytecode indivisible, not one line. A switch at the call boundary lets both threads
-          read <code>0</code>, and the second write lands on top of the first. Sometimes it does, sometimes it doesn't, and that's what makes it dangerous.
+          read <code>0</code>, and the second write lands on top of the first. Whether that happens changes from run to run, which is what makes it dangerous.
         </div>
       </div>
 
@@ -1150,7 +1131,7 @@ acct.set(acct.get() + <span class="tok-num">1</span>)
         <button class="quiz-option" data-choice="1">About two seconds, because they overlap in pairs</button>
         <button class="quiz-option" data-choice="2">About one second, because <code>sleep</code> releases the GIL, so the four waits overlap</button>
         <div class="quiz-explain">
-          Blocking calls hand the GIL back before they wait. All four threads sit outside the interpreter at the same time and nobody holds the lock at all. Measured: 2.01&nbsp;s serially, 0.50&nbsp;s across four threads.
+          Blocking calls hand the GIL back before they wait. All four threads sit outside the interpreter at the same time and nobody holds the lock at all. Measured: 4.00&nbsp;s serially, 1.00&nbsp;s across four threads.
         </div>
       </div>
 
