@@ -307,16 +307,6 @@
         </div>
       </section>
 
-      <div class="demo-guide">
-        <div class="demo-guide__step"><span class="demo-guide__badge">1</span> Choose a demo</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">2</span> Step with <kbd>&rarr;</kbd> or Play</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">3</span> Watch the frames go</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">4</span> Read the model below</div>
-      </div>
-
       <div class="mem-legend" aria-label="How to read the memory diagram">
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--stack"></span> Call stack: red and dashed means the exception is clearing that frame</div>
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--heap"></span> Exception objects, files and context managers</div>
@@ -402,7 +392,7 @@
     </div>
 
     <article class="narrative">
-      <h2 id="raise">What <code>raise</code> actually does</h2>
+      <h2 id="raise">What <code>raise</code> does</h2>
       <p class="in-plain">
         <span class="in-plain__label">In plain words</span>
         Picture an office where every call opens a desk on top of the last. Someone at the top desk hits a problem they can't solve, writes it on a card, clears their desk and hands the card down. The next person either deals with it or clears their own desk
@@ -410,9 +400,7 @@
       </p>
       <p class="narrative-lede then-precise">
         <code>raise X</code> first evaluates <code>X</code>, which is normally a constructor call, so an instance of an exception class appears on the heap. The interpreter then attaches a traceback entry for the current frame and looks for a <code>try</code> block covering the current line. If there's none, the frame is popped, locals and all, just as on <code>return</code>, and the search continues in the caller at the line that made the call, which gets a traceback entry of its own.
-        Only a matching <code>except</code> stops the walk. If nothing matches before the
-        module level, the traceback is printed to <code>stderr</code> and the process exits
-        with status <code>1</code>.
+        
       </p>
 
       <div class="flow-grid">
@@ -447,17 +435,42 @@
           <div class="callout__title">Read a traceback from the bottom up</div>
           <div class="callout__body">
             The last line is the error and its message. The entry directly above it is where
-            it was raised. Everything above that is the chain of calls that led there, outermost first, which is why the heading says <em>most recent call last</em>. The printed text is just the <code>__traceback__</code> row from the memory panel, one frame per entry.
+            it was raised. Everything above that is the chain of calls that led there, outermost first, which is why the heading says <em>most recent call last</em>. It's the <code>__traceback__</code> row from the memory panel, one frame per entry. Here is what demo 1 prints on Python 3.13:
           </div>
         </div>
       </div>
+
+      <div class="code-block">
+        <div class="code-block__header">
+          <div class="code-block__dots">
+            <div class="code-block__dot"></div>
+            <div class="code-block__dot"></div>
+            <div class="code-block__dot"></div>
+          </div>
+          <span class="code-block__lang">output</span>
+        </div>
+        <div class="code-block__body">Traceback (most recent call last):
+  File "app.py", line 10, in &lt;module&gt;
+    main()
+    ~~~~^^
+  File "app.py", line 8, in main
+    return parse()
+  File "app.py", line 5, in parse
+    return load()
+  File "app.py", line 2, in load
+    raise ValueError("bad data")
+<span class="tok-cls">ValueError</span>: bad data</div>
+      </div>
+      <p>
+        Each entry is a file, a line number and a function name, followed by the line itself. The <code>~~~~^^</code> marks the part of the line that made the call.
+      </p>
 
       <div class="try-this">
         <div class="try-this__label">Try this in a REPL</div>
         <p>
           <code>try: 1 / 0</code> then <code>except ZeroDivisionError as e: tb = e.__traceback__</code>.
           Now inspect it: <code>tb.tb_frame.f_code.co_name</code> and <code>tb.tb_lineno</code>
-          tell you where, and <code>tb.tb_next</code> walks toward the raise site. It's the same chain the panel draws, and the same one <code>traceback.print_exc()</code> prints.
+          tell you where. <code>tb.tb_next</code> walks toward the raise site, and here it's <code>None</code> because there's only one frame. It's the same chain the panel draws, and the same one <code>traceback.print_exc()</code> prints.
         </p>
       </div>
 
@@ -469,7 +482,7 @@
           A <code>try</code> block is a desk with a note on it: "if a card arrives while I'm on one of these lines, check it against this list". The list is the <code>except</code> clauses, read top to bottom. The first one that fits handles it, and the rest are ignored.
         </p>
         <p class="then-precise">
-          The match is <code>isinstance(exc, ExceptionClass)</code>, so a clause catches the named class and every subclass of it. <code>except LookupError</code> catches a <code>KeyError</code>, and <code>except Exception</code> catches nearly everything you'll ever raise yourself. <code>else</code> runs only if the <code>try</code> body finished without raising, and <code>finally</code> runs no matter what. The next section is about that.
+          The match is <code>isinstance(exc, ExceptionClass)</code>, so a clause catches the named class and every subclass of it. <code>except LookupError</code> catches a <code>KeyError</code>, and <code>except Exception</code> catches nearly everything you'll ever raise yourself. 
         </p>
 
         <div class="lookup-path" aria-label="Which clause runs">
@@ -552,19 +565,6 @@
           </table>
         </div>
 
-        <div class="callout callout--warn">
-          <div class="callout__icon">Care</div>
-          <div>
-            <div class="callout__title">A bare <code>except:</code> catches Ctrl-C</div>
-            <div class="callout__body">
-              <code>KeyboardInterrupt</code> and <code>SystemExit</code> deliberately sit outside
-              <code>Exception</code>, so that <code>except Exception:</code> lets the user quit
-              and lets <code>sys.exit()</code> work. A bare <code>except:</code> catches them
-              too, which is how a script ends up impossible to interrupt. Name the class you mean. If you really do mean "anything my code could raise", write <code>except Exception</code>.
-            </div>
-          </div>
-        </div>
-
         <div class="try-this">
           <div class="try-this__label">Try this in a REPL</div>
           <p>
@@ -586,7 +586,7 @@
           <code>finally</code> block first.
         </p>
         <p class="then-precise">
-          When control leaves a <code>try</code> that has a <code>finally</code>, whether by falling off the end, by <code>return</code>, <code>break</code> or <code>continue</code>, or by an exception, the interpreter parks the pending result (the return value, or the exception in flight), runs the <code>finally</code> block, and then resumes whatever was pending. A <code>return</code> <em>inside</em> <code>finally</code> replaces the pending result, which throws away an exception that was on its way out.
+          When control leaves a <code>try</code> that has a <code>finally</code>, whether by falling off the end, by <code>return</code>, <code>break</code> or <code>continue</code>, or by an exception, the interpreter parks the pending result (the return value, or the exception in flight), runs the <code>finally</code> block, and then resumes whatever was pending. 
         </p>
 
         <div class="rule-grid">
@@ -601,7 +601,7 @@
             <div class="rule-card__label">What it doesn't</div>
             <h3>It doesn't cancel the exception</h3>
             <p>
-              After the block, the parked exception carries on climbing. The only thing that stops it is a <code>return</code>, <code>break</code> or <code>continue</code> inside <code>finally</code>, and Python 3.14 warns about all three
+              After the block, the parked exception carries on climbing. The only thing that throws it away is a <code>return</code>, <code>break</code> or <code>continue</code> inside <code>finally</code>, and Python 3.14 warns about all three
               (<a href="https://peps.python.org/pep-0765/" target="_blank" rel="noopener">PEP&nbsp;765</a>)
               because they almost always hide a bug.
             </p>
@@ -648,25 +648,6 @@
           <code>with EXPR as name:</code> evaluates <code>EXPR</code> to an object, looks up <code>__enter__</code> and <code>__exit__</code> on its <em>class</em>, calls <code>__enter__()</code> and binds its return value to <code>name</code>, runs the body, and then calls <code>__exit__(exc_type, exc, tb)</code>, with three <code>None</code>s if the body finished, or with the exception and its traceback if it didn't. If <code>__exit__</code> returns a true value the exception is suppressed. Otherwise it continues as if the <code>with</code> had never been there.
         </p>
 
-        <div class="diagram-grid">
-          <div class="diagram-card">
-            <h3>What you write</h3>
-            <p>
-              <code>with open(path) as f:</code> then a body that uses <code>f</code>. Two lines,
-              no cleanup in sight. Demo 4 is the success path; demo 5 is the body raising.
-            </p>
-          </div>
-          <div class="diagram-card">
-            <h3>What runs (roughly)</h3>
-            <p>
-              <code>mgr = open(path)</code>; <code>f = type(mgr).__enter__(mgr)</code>;
-              a <code>try</code> around the body; on an exception,
-              <code>__exit__(type, exc, tb)</code> and re-raise unless it returned true;
-              on success, <code>__exit__(None, None, None)</code>.
-            </p>
-          </div>
-        </div>
-
         <div class="code-block">
           <div class="code-block__header">
             <div class="code-block__dots">
@@ -678,15 +659,19 @@
           </div>
           <div class="code-block__body"><span class="tok-cmt"># with EXPR as name:  BODY   is close to this:</span>
 mgr = EXPR
+enter = <span class="tok-fn">type</span>(mgr).__enter__
 exit_ = <span class="tok-fn">type</span>(mgr).__exit__
-name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
+name = enter(mgr)
+ok = <span class="tok-bool">True</span>
 <span class="tok-kw">try</span>:
     BODY
 <span class="tok-kw">except</span> <span class="tok-cls">BaseException</span> <span class="tok-kw">as</span> e:
+    ok = <span class="tok-bool">False</span>
     <span class="tok-kw">if</span> <span class="tok-kw">not</span> exit_(mgr, <span class="tok-fn">type</span>(e), e, e.__traceback__):
         <span class="tok-kw">raise</span>                 <span class="tok-cmt"># __exit__ said "not handled": keep climbing</span>
-<span class="tok-kw">else</span>:
-    exit_(mgr, <span class="tok-bool">None</span>, <span class="tok-bool">None</span>, <span class="tok-bool">None</span>)</div>
+<span class="tok-kw">finally</span>:
+    <span class="tok-kw">if</span> ok:                <span class="tok-cmt"># finished, or left by return, break or continue</span>
+        exit_(mgr, <span class="tok-bool">None</span>, <span class="tok-bool">None</span>, <span class="tok-bool">None</span>)</div>
         </div>
 
         <h3>Managers you already use</h3>
@@ -737,7 +722,7 @@ name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
               <code>@contextlib.contextmanager</code> turns a generator function into a context
               manager: everything before the <code>yield</code> is <code>__enter__</code>, the
               yielded value is what <code>as</code> binds, and everything after it is
-              <code>__exit__</code>. If the body raises, the exception is thrown <em>into</em> the paused generator at the <code>yield</code>, so wrap the <code>yield</code> in <code>try/finally</code> if the cleanup must happen either way. It's the same suspended frame as in Session 05, with a different caller pulling the strings.
+              <code>__exit__</code>. If the body raises, the exception is thrown <em>into</em> the paused generator at the <code>yield</code>, so wrap the <code>yield</code> in <code>try/finally</code> if the cleanup must happen either way.  It's the same suspended frame as in Session 05.
             </div>
           </div>
         </div>
@@ -812,8 +797,7 @@ name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
           <div class="recap-box__label">What you should be able to draw</div>
           <p>
             A stack of frames with one drawn red, an exception instance on the heap whose
-            <code>__traceback__</code> lists every frame it has cleared, a handler frame that keeps its desk, and, for chaining, a second exception whose <code>__cause__</code> arrow points back at the first. If you can draw that, every
-            traceback you meet is a picture you have already seen.
+            <code>__traceback__</code> lists every frame it has cleared, a handler frame that keeps its desk, and, for chaining, a second exception whose <code>__cause__</code> arrow points back at the first. 
           </p>
         </div>
       </div>
@@ -827,7 +811,7 @@ name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
             <h3>Catching too much</h3>
             <p>
               <code>except Exception: pass</code> turns every bug in the block (a typo, a <code>None</code> where a list should be, a missing key) into silence. Catch
-              the class you expect, at the place you can actually recover. If you only want to
+              the class you expect, at the place you can recover. If you only want to
               log and move on, log the traceback (<code>logging.exception(...)</code>) so the bug
               still leaves a trail.
             </p>
@@ -843,7 +827,7 @@ name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
           <div class="mistake-item">
             <h3>Using <code>err</code> after the block</h3>
             <p>
-              <code>except ValueError as err:</code> then <code>print(err)</code> two lines later gives <code>NameError: name 'err' is not defined</code>. Python deleted it to break the cycle between the frame and the traceback. Bind it to another name inside the block if you
+              <code>except ValueError as err:</code> then <code>print(err)</code> two lines later gives <code>NameError: name 'err' is not defined</code>. Bind it to another name inside the block if you
               need it afterwards.
             </p>
           </div>
@@ -851,7 +835,7 @@ name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
             <h3><code>return</code> inside <code>finally</code></h3>
             <p>
               It overrides the pending return value <em>and</em> discards any exception in
-              flight. The failure isn't an error you see. It's an error you never see. Python 3.14 emits a <code>SyntaxWarning</code> for it. Put the <code>return</code> after the <code>try</code> statement instead.
+              flight. Python 3.14 emits a <code>SyntaxWarning</code> for it. Put the <code>return</code> after the <code>try</code> statement instead.
             </p>
           </div>
           <div class="mistake-item">
@@ -866,7 +850,7 @@ name = <span class="tok-fn">type</span>(mgr).__enter__(mgr)
             <h3>Several classes without the parentheses</h3>
             <p>
               <code>except ValueError, TypeError:</code> is a <code>SyntaxError</code> in every
-              Python up to 3.13 (<em>multiple exception types must be parenthesized</em>). Write
+              Python 3 version up to 3.13 (<em>multiple exception types must be parenthesized</em>). Write
               the tuple: <code>except (ValueError, TypeError) as err:</code>. Python 3.14 finally allows the bare form when there's no <code>as</code>, but the tuple works everywhere.
             </p>
           </div>

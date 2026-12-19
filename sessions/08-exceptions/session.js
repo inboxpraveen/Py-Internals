@@ -175,7 +175,7 @@ main()`,
       },
       {
         title: 'No handler in <code>load</code>, so its desk is cleared and the exception moves up',
-        desc: 'The frame is removed just as it would be on <code>return</code>, except that no value goes back. Instead the exception object arrives in <code>parse</code>, at the line that made the call, and the same question is asked there. Look at <code>__traceback__</code>: a second entry, for <code>parse</code>, was added on the way in.',
+        desc: 'The frame is removed just as it would be on <code>return</code>, except that no value goes back. Instead the exception object arrives in <code>parse</code>, at the line that made the call, and the same question is asked there. Look at <code>__traceback__</code>: a second entry, for <code>parse</code>, was added at the front, so the list always reads from the outermost frame down to the raise.',
         lines: [2, 5],
         memory: {
           frames: [
@@ -200,7 +200,7 @@ main()`,
       },
       {
         title: 'Same again in <code>main</code>',
-        desc: '<code>parse</code> had no <code>try</code> around line 5, so its frame goes too. Now <code>main</code> is asked, at line 8. Three entries in the traceback, three desks walked through. Nothing in your code has been consulted yet. This is bookkeeping the interpreter does between lines.',
+        desc: '<code>parse</code> had no <code>try</code> around line 5, so its frame goes too. Now <code>main</code> is asked, at line 8. Three entries in the traceback, three desks walked through.',
         lines: [5, 8],
         memory: {
           frames: [
@@ -295,7 +295,7 @@ result = main()`,
       },
       {
         title: 'Two functions, and <code>main</code> has a <code>try</code> around its call',
-        desc: 'Defining a function with a <code>try</code> in it costs nothing at definition time. The <code>except</code> clause isn\'t registered anywhere. It\'s a region of <code>main</code>\'s code that the interpreter will look up <em>only if</em> an exception arrives while line 6 is executing.',
+        desc: 'Defining a function with a <code>try</code> in it costs nothing at definition time. The compiler stores a small table in <code>main</code>\'s code saying which lines the <code>try</code> covers. The interpreter reads it <em>only if</em> an exception arrives while line 6 is executing.',
         lines: [1, 4, 5],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -374,7 +374,7 @@ result = main()`,
       },
       {
         title: '<code>as err</code> binds an ordinary local name to the exception object',
-        desc: 'Nothing magical here. <code>err</code> is a name on <code>main</code>\'s desk pointing at the instance, at the same address as before. The handler body runs and prints <code>recovered: bad data</code>. While it runs, the interpreter also holds a reference of its own, so <code>sys.exception()</code> can hand the object to a bare <code>raise</code>.',
+        desc: '<code>err</code> is a name on <code>main</code>\'s desk pointing at the instance, at the same address as before. The handler body runs and prints <code>recovered: bad data</code>. While it runs, the interpreter also holds a reference of its own, so <code>sys.exception()</code> can hand the object to a bare <code>raise</code>.',
         lines: [7, 8],
         memory: {
           frames: [
@@ -398,7 +398,7 @@ result = main()`,
       },
       {
         title: 'The handler ends, and <code>err</code> is deleted on purpose',
-        desc: 'This catches everyone out once. At the end of an <code>except ... as err</code> block Python runs <code>del err</code> for you, so <code>print(err)</code> on line 9 would raise <code>NameError</code>. The reason is a cycle: the exception holds the traceback, the traceback holds the frames it passed through, and this frame would hold <code>err</code>, so nothing would ever be freed. With <code>err</code> gone and the handler finished, the exception\'s count hits zero and it takes the traceback with it. Bind it to another name if you need it later.',
+        desc: 'At the end of an <code>except ... as err</code> block Python runs <code>del err</code> for you, so <code>print(err)</code> on line 9 would raise <code>NameError</code>. That breaks a cycle: the exception holds its traceback, the traceback holds this frame, and this frame would hold <code>err</code>. With <code>err</code> gone and the handler finished, the count hits zero and the exception is freed, traceback and all.',
         lines: [8, 9],
         memory: {
           frames: [
@@ -422,7 +422,7 @@ result = main()`,
       },
       {
         title: 'Summary: the frame that caught it finishes like any other',
-        desc: 'Line 9 runs, <code>main</code> returns <code>"fallback"</code>, and the global name <code>result</code> is bound to it. Nothing below the handler ever knew an exception existed. A caught exception is an object that was built, used for a few lines, and discarded. The stack only looks dramatic while it\'s in flight.',
+        desc: 'Line 9 runs, <code>main</code> returns <code>"fallback"</code>, and the global name <code>result</code> is bound to it. Nothing below the handler ever knew an exception existed. A caught exception is an object that was built, used for a few lines, and discarded.',
         lines: [9, 11],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -491,7 +491,7 @@ text = read("notes.txt")`,
       },
       {
         title: '<code>return f.read()</code>: the value is computed and set aside',
-        desc: 'Here\'s the part people don\'t expect. <code>return</code> evaluates its expression, so the file is read and a string is built, but the frame is <strong>not</strong> left yet. Because the <code>return</code> sits inside a <code>try</code> that has a <code>finally</code>, the result is parked and control jumps to line 5.',
+        desc: '<code>return</code> evaluates its expression, so the file is read and a string is built, but the frame is <strong>not</strong> left yet. Because the <code>return</code> sits inside a <code>try</code> that has a <code>finally</code>, the result is parked and control jumps to line 5.',
         lines: [4],
         memory: {
           frames: [
@@ -636,7 +636,7 @@ with Resource() as r:
       },
       {
         title: '<code>with Resource()</code> builds the instance, then calls <code>__enter__</code>',
-        desc: 'The expression after <code>with</code> is evaluated first. It\'s a constructor call, so an instance appears. Before running anything else, Python looks up <code>__exit__</code> <em>and</em> <code>__enter__</code> on its class. If either is missing you get <code>TypeError: \'Resource\' object does not support the context manager protocol</code> right here. Then <code>__enter__</code> is called with the instance as <code>self</code>.',
+        desc: 'The expression after <code>with</code> is evaluated first. It\'s a constructor call, so an instance appears. Before running anything else, Python looks up <code>__enter__</code> and <code>__exit__</code> on its class. If one is missing you get <code>TypeError: \'Resource\' object does not support the context manager protocol</code> right here. Then <code>__enter__</code> is called with the instance as <code>self</code>.',
         lines: [10, 2, 3],
         memory: {
           frames: [
@@ -654,16 +654,16 @@ with Resource() as r:
               { key: '__enter__', value: 'fn -> 0x7fc400c0', type: 'ref' },
               { key: '__exit__',  value: 'fn -> 0x7fc40140', type: 'ref' },
             ] },
-            { id: 'rInst', pyId: ADDRS.rInst, type: 'instance', value: 'Resource()', refcount: 2, mutable: true, state: 'new',
+            { id: 'rInst', pyId: ADDRS.rInst, type: 'instance', value: 'Resource()', refcount: 3, mutable: true, state: 'new',
               classRef: { name: 'Resource', pyId: ADDRS.ResourceCls }, pairs: [],
-              note: 'held by the with statement itself, and by self while __enter__ runs' },
+              note: 'refs 3: self, plus two held by the with statement while it sets up' },
           ],
           highlight: ['rInst'],
         },
       },
       {
         title: 'Whatever <code>__enter__</code> returns is what <code>as r</code> binds',
-        desc: 'It returned <code>self</code>, so <code>r</code> is the same instance, at the same address. It didn\'t have to. <code>open()</code> returns the file, <code>threading.Lock().__enter__</code> returns <code>True</code>, and plenty of managers return <code>None</code>, which is why <code>with lock:</code> without <code>as</code> is so common. The name lands on the <em>enclosing</em> desk, not on a desk of its own.',
+        desc: 'It returned <code>self</code>, so <code>r</code> is the same instance, at the same address. It didn\'t have to. <code>open()</code> returns the file, a lock returns <code>True</code>, and <code>contextlib.suppress</code> returns <code>None</code>. When the value isn\'t useful you leave out <code>as</code>, as in <code>with lock:</code>. The name lands on the <em>enclosing</em> desk, not on a desk of its own.',
         lines: [4, 10],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -783,7 +783,7 @@ print("never printed")`,
     steps: [
       {
         title: 'What happens to the cleanup when the body blows up?',
-        desc: 'This case is the whole reason context managers exist. The body raises, the resource still has to be released, and then the exception has to keep going so that somebody up the stack finds out. Watch all three happen in order.',
+        desc: 'The body raises. The resource still has to be released, and then the exception has to keep going so that somebody up the stack finds out.',
         lines: [],
         memory: EMPTY,
       },
@@ -847,9 +847,9 @@ print("never printed")`,
           ],
           heap: [
             exception('exc5', ADDRS.exc5, 'ValueError', ADDRS.ValueErrorCls5, 'boom', {
-              refcount: 2, tb: '<module> (line 10)', note: 'refs 2: the name exc, and the with statement holding it in flight' }),
-            { id: 'ValueErrorCls5', pyId: ADDRS.ValueErrorCls5, type: 'class', value: 'class ValueError', refcount: 2, mutable: true, state: 'normal',
-              bases: [{ name: 'Exception', pyId: '0x7fc50020' }], pairs: [], note: 'a built-in class, exc_type points here' },
+              refcount: 3, tb: '<module> (line 10)', note: 'refs 3: the name exc, the with statement, and the current-exception slot' }),
+            { id: 'ValueErrorCls5', pyId: ADDRS.ValueErrorCls5, type: 'class', value: 'class ValueError', refcount: '∞', mutable: false, state: 'normal',
+              bases: [{ name: 'Exception', pyId: '0x7fc50020' }], pairs: [], note: 'a built-in class, never freed; exc_type points here' },
             { id: 'ResourceCls5', pyId: ADDRS.ResourceCls5, type: 'class', value: 'class Resource', refcount: 2, mutable: true, state: 'normal', pairs: [
               { key: '__enter__', value: 'fn -> 0x7fc500c0', type: 'ref' },
               { key: '__exit__',  value: 'fn -> 0x7fc50140', type: 'ref' },
@@ -885,7 +885,7 @@ print("never printed")`,
       },
       {
         title: 'Uncaught at module level: the traceback is printed and line 12 never runs',
-        desc: 'Output, in order: <code>close</code>, then <code>Traceback (most recent call last): File "app.py", line 10, in &lt;module&gt; ... ValueError: boom</code>. Notice what is <em>not</em> in that traceback: <code>__exit__</code>. It ran and returned normally, so it left no frame behind. The cleanup was invisible and guaranteed, which is the promise <code>with</code> makes.',
+        desc: 'Output, in order: <code>close</code>, then <code>Traceback (most recent call last): File "app.py", line 10, in &lt;module&gt; ... ValueError: boom</code>. Notice what is <em>not</em> in that traceback: <code>__exit__</code>. It ran and returned normally, so it left no frame behind.',
         lines: [12],
         memory: {
           frames: [{ name: 'global', badge: 'exit status 1', vars: [
@@ -972,7 +972,7 @@ parse("x1")`,
       },
       {
         title: '<code>raise RuntimeError("bad input") from err</code> builds a second object and links it',
-        desc: 'A second instance appears. Two attributes on it now point back at the first: <code>__cause__</code>, set explicitly by <code>from err</code>, and <code>__context__</code>, which Python sets on <em>any</em> exception raised while another is being handled. <code>from</code> also sets <code>__suppress_context__</code> to <code>True</code>, which is how the traceback printer knows to say "direct cause" rather than "during handling".',
+        desc: 'A second instance appears. Two attributes on it now point back at the first: <code>__cause__</code>, set explicitly by <code>from err</code>, and <code>__context__</code>, which Python sets on <em>any</em> exception raised while another is being handled. <code>from</code> also sets <code>__suppress_context__</code> to <code>True</code>, so the printer follows <code>__cause__</code> instead.',
         lines: [5],
         memory: {
           frames: [
@@ -1021,7 +1021,7 @@ parse("x1")`,
       },
       {
         title: 'The traceback prints both, oldest first',
-        desc: 'First the <code>ValueError</code> with its own traceback (<code>parse</code>, line 3), then the sentence <code>The above exception was the direct cause of the following exception:</code>, then the <code>RuntimeError</code> with its traceback (<code>&lt;module&gt;</code> line 7, <code>parse</code> line 5). Leave out <code>from err</code> and the link is still there through <code>__context__</code>, but the sentence becomes <code>During handling of the above exception, another exception occurred:</code>, with Python assuming the second error was an accident. <code>from None</code> hides the first one entirely.',
+        desc: 'First the <code>ValueError</code> with its own traceback (<code>parse</code>, line 3), then <code>The above exception was the direct cause of the following exception:</code>, then the <code>RuntimeError</code> (<code>&lt;module&gt;</code> line 7, <code>parse</code> line 5). Without <code>from err</code>, the middle sentence becomes <code>During handling of the above exception, another exception occurred:</code>.',
         lines: [7],
         memory: {
           frames: [
