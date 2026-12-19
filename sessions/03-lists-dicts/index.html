@@ -241,7 +241,7 @@
       <div class="session-hero__eyebrow">Foundations · Session 03</div>
       <h1 class="session-hero__title">Lists, Dicts &amp; References</h1>
       <p class="session-hero__subtitle">
-        If two variables share a list, changing one changes the other. That's not a bug. They're looking at the same list. This session makes that picture precise: containers, aliases, copies, and mutations that travel.
+        If two variables share a list, a change made through one shows up in the other. That's not a bug. They're looking at the same list. This session covers containers, aliases, copies, and mutations that travel.
       </p>
       <div class="session-meta">
         <div class="session-meta__item">~40 minutes</div>
@@ -391,7 +391,7 @@
         <div class="explanation-strip" aria-live="polite">
           <div class="explanation-strip__step-num" id="stepNum">1</div>
           <div class="explanation-strip__content">
-            <h3 id="stepTitle" class="explanation-text">Initial state - no names, no list yet</h3>
+            <h3 id="stepTitle" class="explanation-text">Initial state: no names, no list yet</h3>
             <p id="stepDesc" class="explanation-text">
               Press Play or use Next to watch one container behaviour at a time.
             </p>
@@ -446,17 +446,7 @@
         </div>
       </div>
 
-      <div class="callout callout--info">
-        <div class="callout__icon">Model</div>
-        <div>
-          <div class="callout__title">Containers hold references at the Python level</div>
-          <div class="callout__body">
-            The runtime uses efficient internal storage to make lists and dictionaries fast. You do not need those
-            low-level details to reason correctly. For everyday Python, use this model: the container has slots or
-            key-value entries, and those entries refer to objects.
-          </div>
-        </div>
-      </div>
+      
 
       <div id="copying">
         <div class="section-divider"><div class="section-divider__label">Copying</div></div>
@@ -470,23 +460,7 @@
           The outer list or dict is independent. Nested objects are shared.
         </p>
 
-        <div class="diagram-grid">
-          <div class="diagram-card">
-            <div class="section-label">Before copy</div>
-            <h3>One outer list</h3>
-            <p>
-              <code>original = [[1], [2]]</code> creates an outer list. Its two slots point to two inner list objects.
-            </p>
-          </div>
-          <div class="diagram-card">
-            <div class="section-label">After shallow copy</div>
-            <h3>Two outer lists, shared inner lists</h3>
-            <p>
-              <code>shallow = original.copy()</code> creates a second outer list, but both outer lists point to the same
-              inner lists.
-            </p>
-          </div>
-        </div>
+        
 
         <div style="overflow-x:auto">
           <table class="comparison-table">
@@ -552,7 +526,7 @@
           <code>[[0] * 3] * 3</code> doesn't make three rows. It makes one row and then points at it three times. Write into any cell and the whole column seems to change, because there was only ever one list to write into.
         </p>
         <p class="then-precise">
-          List multiplication repeats <em>references</em>, exactly like a shallow copy. The list comprehension
+          List multiplication repeats <em>references</em>, the same way a shallow copy does. The list comprehension
           runs <code>[0] * 3</code> once per row, so each row is a separate object.
         </p>
 
@@ -586,8 +560,7 @@
           Hand a function your scorebook and it can write a new score on the page you already have. If it tosses that book aside and starts a blank one, your original book is still on your desk.
         </p>
         <p class="then-precise">
-          The parameter is a local name pointing at the same mutable object as the caller.
-          Mutation is visible. Rebinding the parameter is not.
+          The parameter is a local name pointing at the same object the caller passed in.
         </p>
 
         <div class="rule-grid">
@@ -647,7 +620,7 @@
             <p>
               Same start. After <code>a = a + [2]</code> you get <code>a = [1, 2]</code> but
               <code>b = [1]</code>, and <code>a is b</code> is <code>False</code>. The old list is
-              untouched; <code>a</code> simply points somewhere else now.
+              untouched. <code>a</code> now points somewhere else.
             </p>
           </div>
         </div>
@@ -691,11 +664,7 @@
                 <td>No. Lists are mutable and unhashable.</td>
                 <td>If a key could change after insertion, lookup would become unreliable.</td>
               </tr>
-              <tr>
-                <td>Does <code>dict.copy()</code> copy nested values?</td>
-                <td>No. It is shallow.</td>
-                <td>Nested lists and dicts remain shared unless you copy them deliberately.</td>
-              </tr>
+              
             </tbody>
           </table>
         </div>
@@ -717,31 +686,15 @@
             <h3><code>is</code> answers "same object?"</h3>
             <p>Use identity checks while you're learning, to confirm whether two names are aliases. In normal application code, prefer <code>==</code> unless you're checking a singleton like <code>None</code>.</p>
           </div>
-          <div class="rule-card">
-            <div class="rule-card__label">Mutation</div>
-            <h3>Object changes, names stay bound</h3>
-            <p><code>append</code>, item assignment, and dict updates change existing objects. The address stays the same.</p>
-          </div>
-          <div class="rule-card">
-            <div class="rule-card__label">Rebinding</div>
-            <h3>Name changes, object may not</h3>
-            <p><code>x = ...</code> makes a name point somewhere else. Other aliases keep pointing to the original object.</p>
-          </div>
-          <div class="rule-card">
-            <div class="rule-card__label">Copying</div>
-            <h3>Choose the copy depth intentionally</h3>
-            <p>Use assignment for sharing, a shallow copy for a new outer container, and a deep copy only when the nested objects really need to be independent.</p>
-          </div>
+          
+          
+          
           <div class="rule-card">
             <div class="rule-card__label">Hashability</div>
             <h3>A key's hash has to hold still</h3>
-            <p><code>{[1, 2]: "x"}</code> raises <code>TypeError: unhashable type: 'list'</code>. Swap the list for a tuple and <code>{(1, 2): "x"}[(1, 2)]</code> returns <code>"x"</code>, matching on hash and <code>==</code>, not on <code>is</code>.</p>
+            <p><code>{[1, 2]: "x"}</code> raises <code>TypeError: unhashable type: 'list'</code>. Swap the list for a tuple and <code>{(1, 2): "x"}[(1, 2)]</code> returns <code>"x"</code>. A new tuple with the same value finds the entry, because lookup compares the hash and then <code>==</code>.</p>
           </div>
-          <div class="rule-card">
-            <div class="rule-card__label">Repetition</div>
-            <h3><code>* 3</code> repeats the arrow, not the object</h3>
-            <p><code>[[0] * 3] * 3</code> gives one row referenced three times, so <code>grid[0] is grid[1]</code> is <code>True</code>. Build rows with a comprehension when you want three separate lists.</p>
-          </div>
+          
         </div>
 
         <div class="try-this">
@@ -774,8 +727,7 @@
               Chained assignment builds the list <em>once</em> and sticks both nametags on it.
               <code>x.append(1)</code> then shows up in <code>y</code>, and <code>x is y</code> is
               <code>True</code>. Write two statements, <code>x = []</code> and <code>y = []</code>,
-              when you want two trays. The same trap wears a different costume in
-              <code>[[0] * 3] * 3</code>, which repeats one row three times.
+              when you want two trays.
             </p>
           </div>
           <div class="mistake-item">
@@ -784,8 +736,7 @@
               <code>sort()</code> sorts the list in place and returns <code>None</code>. It's a mutation, not a value. After that line, <code>nums</code> is <code>None</code> and the
               sorted list has lost its only name. The same goes for <code>append</code>,
               <code>reverse</code>, <code>extend</code> and <code>update</code>. When you want a new
-              object handed back, use the function form: <code>sorted(nums)</code>,
-              <code>reversed(nums)</code>.
+              object handed back, use <code>sorted(nums)</code>, or <code>nums[::-1]</code> for a reversed copy.
             </p>
           </div>
           <div class="mistake-item">
@@ -800,27 +751,19 @@
             <h3>Trusting a copy to go all the way down</h3>
             <p>
               <code>a.copy()</code>, <code>a[:]</code>, <code>list(a)</code> and <code>dict(d)</code>
-              all copy one level. Nested lists and dicts inside are still shared, so <code>b[0].append(99)</code> changes <code>a[0]</code> too, which is demo 2 all over again. Reach for <code>copy.deepcopy</code> when the nested objects really have to be yours, and only then, because it walks the whole tree.
+              all copy one level. Nested lists and dicts inside are still shared, so <code>b[0].append(99)</code> changes <code>a[0]</code> too. Use <code>copy.deepcopy</code> when the nested objects have to be yours.
             </p>
           </div>
         </div>
 
-        <div class="callout callout--success">
-          <div class="callout__icon">Check</div>
-          <div>
-            <div class="callout__title">One question answers most container bugs</div>
-            <div class="callout__body">
-              "Is this a new tray, or the same tray with another nametag?" Compare the addresses with <code>id(a) == id(b)</code>, or just <code>a is b</code>, and the surprise usually disappears on the spot.
-            </div>
-          </div>
-        </div>
+        
       </div>
     </article>
 
     <section class="quiz" id="quiz" data-session="03-lists-dicts">
       <div class="section-divider"><div class="section-divider__label">Check your understanding</div></div>
       <h2>Can you predict the memory?</h2>
-      <p class="quiz__lede">The same address means the same object. That one rule solves most container bugs.</p>
+      <p class="quiz__lede">Before you pick an answer, work out which object each name points at.</p>
 
       <div class="quiz-card" data-answer="0">
         <div class="quiz-card__q">1. After <code>b = a.copy()</code> on a nested list, what is shared?</div>

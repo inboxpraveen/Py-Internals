@@ -50,13 +50,13 @@ print(nums is same)`,
     steps: [
       {
         title: 'Initial state: no names, no list yet',
-        desc: 'This demo is about one question: when two names point to one list, what changes when the list is edited?',
+        desc: 'Two names will point to one list. Watch what each name sees when the list is edited.',
         lines: [],
         memory: EMPTY_MEMORY,
       },
       {
         title: '<code>nums = [10, 20]</code> creates one mutable list object',
-        desc: 'Python creates a list object on the heap and binds the global name <code>nums</code> to it. The list object owns slots for its elements. At the Python level, think of each slot as holding a reference to an element object.',
+        desc: 'Python creates a list object on the heap and binds the name <code>nums</code> to it. Each slot holds a reference to an int object. The panel shows the int\'s value in the slot to keep the picture small.',
         lines: [1],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -162,7 +162,7 @@ print(shallow)`,
     steps: [
       {
         title: 'Initial state: a shallow copy goes one level deep',
-        desc: 'A shallow copy creates a new outer container but keeps references to the same inner objects. That one sentence explains most nested-list surprises.',
+        desc: 'A shallow copy creates a new outer container but keeps references to the same inner objects.',
         lines: [],
         memory: EMPTY_MEMORY,
       },
@@ -178,8 +178,8 @@ print(shallow)`,
             { id: 'rowOne', pyId: ADDRS.rowOne, type: 'list', refcount: 1, mutable: true, state: 'new', items: [{ value: 1, type: 'int' }] },
             { id: 'rowTwo', pyId: ADDRS.rowTwo, type: 'list', refcount: 1, mutable: true, state: 'new', items: [{ value: 2, type: 'int' }] },
             { id: 'originalList', pyId: ADDRS.originalList, type: 'list', refcount: 1, mutable: true, state: 'new', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
             ]},
           ],
           highlight: ['originalList', 'rowOne', 'rowTwo'],
@@ -198,12 +198,12 @@ print(shallow)`,
             { id: 'rowOne', pyId: ADDRS.rowOne, type: 'list', refcount: 2, mutable: true, state: 'normal', items: [{ value: 1, type: 'int' }] },
             { id: 'rowTwo', pyId: ADDRS.rowTwo, type: 'list', refcount: 2, mutable: true, state: 'normal', items: [{ value: 2, type: 'int' }] },
             { id: 'originalList', pyId: ADDRS.originalList, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
             ]},
             { id: 'shallowList', pyId: ADDRS.shallowList, type: 'list', refcount: 1, mutable: true, state:'new', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
             ]},
           ],
           highlight: ['shallowList', 'rowOne', 'rowTwo'],
@@ -223,13 +223,13 @@ print(shallow)`,
             { id: 'rowTwo', pyId: ADDRS.rowTwo, type: 'list', refcount: 2, mutable: true, state: 'normal', items: [{ value: 2, type: 'int' }] },
             { id: 'rowThree', pyId: ADDRS.rowThree, type: 'list', refcount: 1, mutable: true, state: 'new', items: [{ value: 3, type: 'int' }] },
             { id: 'originalList', pyId: ADDRS.originalList, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
             ]},
             { id: 'shallowList', pyId: ADDRS.shallowList, type: 'list', refcount: 1, mutable: true, state:'mutated', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
-              { value: 'rowThree -> 0x7f532180', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532180', type: 'ref' },
             ]},
           ],
           highlight: ['shallowList', 'rowThree'],
@@ -252,13 +252,13 @@ print(shallow)`,
             { id: 'rowTwo', pyId: ADDRS.rowTwo, type: 'list', refcount: 2, mutable: true, state: 'normal', items: [{ value: 2, type: 'int' }] },
             { id: 'rowThree', pyId: ADDRS.rowThree, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [{ value: 3, type: 'int' }] },
             { id: 'originalList', pyId: ADDRS.originalList, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
             ]},
             { id: 'shallowList', pyId: ADDRS.shallowList, type: 'list', refcount: 1, mutable: true, state:'normal', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
-              { value: 'rowThree -> 0x7f532180', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532180', type: 'ref' },
             ]},
           ],
           highlight: ['rowOne', 'originalList', 'shallowList'],
@@ -266,7 +266,7 @@ print(shallow)`,
       },
       {
         title: 'Summary: a shallow copy separates the container, not the contents',
-        desc: '<code>original</code> prints as <code>[[1, 99], [2]]</code> and <code>shallow</code> as <code>[[1, 99], [2], [3]]</code>. Two outer lists, one shared inner list. When you really need independent nested objects, use the <code>copy</code> module: <code>copy.deepcopy(original)</code>. Demo 5 walks through it.',
+        desc: '<code>original</code> prints as <code>[[1, 99], [2]]</code> and <code>shallow</code> as <code>[[1, 99], [2], [3]]</code>. Two outer lists, one shared inner list. For independent nested objects, use <code>copy.deepcopy(original)</code>. Demo 5 shows it.',
         lines: [7, 8],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -281,13 +281,13 @@ print(shallow)`,
             { id: 'rowTwo', pyId: ADDRS.rowTwo, type: 'list', refcount: 2, mutable: true, state: 'normal', items: [{ value: 2, type: 'int' }] },
             { id: 'rowThree', pyId: ADDRS.rowThree, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [{ value: 3, type: 'int' }] },
             { id: 'originalList', pyId: ADDRS.originalList, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
             ]},
             { id: 'shallowList', pyId: ADDRS.shallowList, type: 'list', refcount: 1, mutable: true, state:'normal', items: [
-              { value: 'rowOne -> 0x7f532010', type: 'ref' },
-              { value: 'rowTwo -> 0x7f5320c0', type: 'ref' },
-              { value: 'rowThree -> 0x7f532180', type: 'ref' },
+              { value: 'list -> 0x7f532010', type: 'ref' },
+              { value: 'list -> 0x7f5320c0', type: 'ref' },
+              { value: 'list -> 0x7f532180', type: 'ref' },
             ]},
           ],
           highlight: ['rowOne'],
@@ -311,7 +311,7 @@ print(new_book)`,
     steps: [
       {
         title: 'Initial state: arguments bind names to objects',
-        desc: 'This demo joins Session 02 up with containers. Passing a dict to a function binds the parameter name to the same dict object the caller passed.',
+        desc: 'Passing a dict to a function binds the parameter name to the same dict the caller passed. Nothing is copied.',
         lines: [],
         memory: EMPTY_MEMORY,
       },
@@ -374,7 +374,7 @@ print(new_book)`,
       },
       {
         title: '<code>scores["math"].append(95)</code> mutates the caller-visible list',
-        desc: 'Python looks up <code>"math"</code>, finds the list object, then appends to that list. The list sits inside the same dict object <code>book</code> uses, so the caller will see the score.',
+        desc: 'Python looks up <code>"math"</code>, finds the list object, then appends to that list. It\'s the same list that <code>book</code>\'s dict points at, so the caller will see the score.',
         lines: [2],
         memory: {
           frames: [
@@ -427,7 +427,7 @@ print(new_book)`,
       {
         title: '<code>return scores</code> hands back the new dict',
         desc: 'The frame is gone, and the local name <code>scores</code> is gone with it. What travelled out is the object it pointed to at return time: the new, empty dict, which the caller now calls <code>new_book</code>.',
-        lines: [4],
+        lines: [4, 7],
         memory: {
           frames: [{ name: 'global', vars: [
             { name: 'add_score', ref: 'addScoreFn', pyId: ADDRS.addScoreFn, type: 'function', state: 'normal' },
@@ -616,13 +616,13 @@ print(original, shallow, deep)`,
     steps: [
       {
         title: 'Initial state: nothing allocated yet',
-        desc: 'One question drives this demo: which of the three names survives a change to the original? Nothing exists yet, so we start from an empty namespace and an empty heap.',
+        desc: 'An original, a shallow copy and a deep copy. When the original\'s inner list changes, which of the three sees it? Nothing exists yet.',
         lines: [],
         memory: EMPTY_MEMORY,
       },
       {
         title: '<code>original = [[1]]</code> creates two list objects, not one',
-        desc: 'Line 1 pulls in the standard-library <code>copy</code> module for later. Line 2 builds the data: an outer list whose single slot points at an inner list. Two containers, two addresses, and that\'s why copying has a depth at all.',
+        desc: 'Line 1 imports the <code>copy</code> module. Line 2 builds an outer list whose one slot points at an inner list. Two containers, two addresses, so a copy can stop at the outer one or go further.',
         lines: [1, 2],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -633,7 +633,7 @@ print(original, shallow, deep)`,
               { value: 1, type: 'int' },
             ] },
             { id: 'deepOuter', pyId: ADDRS.deepOuter, type: 'list', refcount: 1, mutable: true, state: 'new', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
           ],
           highlight: ['deepOuter', 'deepInner'],
@@ -653,10 +653,10 @@ print(original, shallow, deep)`,
               { value: 1, type: 'int' },
             ] },
             { id: 'deepOuter', pyId: ADDRS.deepOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'shallowOuter', pyId: ADDRS.shallowOuter, type: 'list', refcount: 1, mutable: true, state: 'new', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
           ],
           highlight: ['shallowOuter', 'deepInner'],
@@ -664,7 +664,7 @@ print(original, shallow, deep)`,
       },
       {
         title: '<code>copy.deepcopy</code> clones the inner list too',
-        desc: '<code>deep</code> is a new outer list whose slot points at a <em>new</em> inner list holding the same value. Deepcopy walked the whole tree instead of stopping at the first level, so no nested object is shared any more.',
+        desc: '<code>deep</code> is a new outer list whose slot points at a <em>new</em> inner list holding the same value. Deepcopy walked the whole tree instead of stopping at the first level, so no nested list is shared any more.',
         lines: [4],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -680,13 +680,13 @@ print(original, shallow, deep)`,
               { value: 1, type: 'int' },
             ] },
             { id: 'deepOuter', pyId: ADDRS.deepOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'shallowOuter', pyId: ADDRS.shallowOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'deepCopyOuter', pyId: ADDRS.deepCopyOuter, type: 'list', refcount: 1, mutable: true, state: 'new', items: [
-              { value: 'inner -> 0x7f5a4010', type: 'ref' },
+              { value: 'list -> 0x7f5a4010', type: 'ref' },
             ] },
           ],
           highlight: ['deepCopyOuter', 'deepCopyInner'],
@@ -711,13 +711,13 @@ print(original, shallow, deep)`,
               { value: 1, type: 'int' },
             ] },
             { id: 'deepOuter', pyId: ADDRS.deepOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'shallowOuter', pyId: ADDRS.shallowOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'deepCopyOuter', pyId: ADDRS.deepCopyOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a4010', type: 'ref' },
+              { value: 'list -> 0x7f5a4010', type: 'ref' },
             ] },
           ],
           highlight: ['deepInner', 'deepCopyInner'],
@@ -725,7 +725,7 @@ print(original, shallow, deep)`,
       },
       {
         title: 'Summary: only the deep copy is independent',
-        desc: 'The print gives <code>[[1, 2]] [[1, 2]] [[1]]</code>. Three outer lists but only two inner lists: <code>original</code> and <code>shallow</code> still share one, and <code>deep</code> owns its own. How deep a copy goes is a choice, and this line is where you find out which one you made.',
+        desc: 'The print gives <code>[[1, 2]] [[1, 2]] [[1]]</code>. Three outer lists but only two inner lists: <code>original</code> and <code>shallow</code> still share one, and <code>deep</code> owns its own.',
         lines: [7],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -742,13 +742,13 @@ print(original, shallow, deep)`,
               { value: 1, type: 'int' },
             ] },
             { id: 'deepOuter', pyId: ADDRS.deepOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'shallowOuter', pyId: ADDRS.shallowOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a1010', type: 'ref' },
+              { value: 'list -> 0x7f5a1010', type: 'ref' },
             ] },
             { id: 'deepCopyOuter', pyId: ADDRS.deepCopyOuter, type: 'list', refcount: 1, mutable: true, state: 'normal', items: [
-              { value: 'inner -> 0x7f5a4010', type: 'ref' },
+              { value: 'list -> 0x7f5a4010', type: 'ref' },
             ] },
           ],
           highlight: ['deepInner', 'deepCopyInner'],
