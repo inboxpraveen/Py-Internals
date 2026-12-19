@@ -290,7 +290,7 @@ print(p)`,
       },
       {
         title: '<code>class Point</code>: two functions, and no <code>__str__</code>',
-        desc: 'The body leaves two functions in the class namespace. <code>__repr__</code> is an ordinary function with an unusual name. Nothing about the <code>def</code> is special. It\'s special because built-in code knows the name and goes looking for it. <code>Point</code> has no <code>__str__</code>, and its <code>__bases__</code> link points at <code>object</code>.',
+        desc: 'The body leaves two functions in the class namespace. <code>__repr__</code> is an ordinary function with an unusual name. Built-in code knows that name and goes looking for it. <code>Point</code> has no <code>__str__</code>, and its <code>__bases__</code> link points at <code>object</code>.',
         lines: [1, 2, 6],
         memory: {
           frames: [{ name: 'global', vars: [
@@ -329,7 +329,7 @@ print(p)`,
         lines: [10, 6, 7],
         memory: {
           frames: [
-            { name: 'global', badge: 'calling str(p)', vars: D1_NAMES },
+            { name: 'global', badge: 'object.__str__ calling repr(p)', vars: D1_NAMES },
             { name: 'Point.__repr__(self)', vars: [
               { name: 'self', ref: 'p1', pyId: ADDRS.p1, type: 'instance', state: 'new' },
             ]},
@@ -355,7 +355,7 @@ print(p)`,
       },
       {
         title: '<code>print(p)</code> makes the same two trips',
-        desc: '<code>print</code> calls <code>str()</code> on what you pass it, so this line repeats the last three steps and writes <code>Point(3, 4)</code>. f-strings and <code>format()</code> do the same. A container is different: <code>str([p])</code> uses <code>repr</code> for every item, giving <code>[Point(3, 4)]</code>. That\'s why <code>__repr__</code> is the one to write first. It covers both.',
+        desc: '<code>print</code> calls <code>str()</code> on what you pass it, so this line repeats the last three steps and writes <code>Point(3, 4)</code>. A list is different: <code>str([p])</code> uses <code>repr</code> for every item. That\'s why <code>__repr__</code> is the one to write first.',
         lines: [11],
         memory: {
           frames: [{ name: 'global', badge: 'printed Point(3, 4)', vars: D1_NAMES.concat([
@@ -452,7 +452,7 @@ m = len(mix)`,
       },
       {
         title: '<code>n</code> is 2',
-        desc: 'The method returns 2, a cached small int, and <code>n</code> is bound to it. <code>len()</code> checks the answer on the way out: a negative number raises <code>ValueError</code>, and anything that isn\'t an int raises <code>TypeError</code>.',
+        desc: 'The method returns 2, a cached small int, and <code>n</code> is bound to it.',
         lines: [9],
         memory: {
           frames: [{ name: 'global', vars: D2_NAMES.concat([
@@ -521,7 +521,7 @@ m = len(mix)`,
       },
       {
         title: 'Summary: special methods are looked up on the type',
-        desc: 'Everything the language does for you (<code>len()</code>, <code>*</code>, <code>==</code>, <code>for</code>, <code>with</code>, <code>if x:</code>) finds its method on the class and skips the instance. That\'s a third place Session 04\'s rule bends. Assigning to the class does work: <code>Playlist.__len__ = ...</code> changes <code>len()</code> for every playlist, because CPython refreshes the class\'s internal method table when a special method on it changes.',
+        desc: 'Everything the language does for you (<code>len()</code>, <code>*</code>, <code>==</code>, <code>for</code>, <code>with</code>, <code>if x:</code>) finds its method on the class and skips the instance. That\'s a third place Session 04\'s rule bends. Assigning to the class does work: <code>Playlist.__len__ = ...</code> changes <code>len()</code> for every playlist.',
         lines: [10, 11],
         memory: {
           frames: [{ name: 'global', vars: D2_NAMES.concat([
@@ -750,7 +750,7 @@ seen = {p}`,
       },
       {
         title: '<code>same</code> is <code>True</code>',
-        desc: 'Equal by value now, not only by identity. <code>p != q</code> gives <code>False</code> with no more code, because the default <code>__ne__</code> calls <code>__eq__</code> and flips the answer. And <code>p == 5</code> is <code>False</code>: the guard returns <code>NotImplemented</code>, the int has no answer either, and Python falls back to comparing identity.',
+        desc: 'Equal by value now, not only by identity. And <code>p == 5</code> is <code>False</code>: the guard returns <code>NotImplemented</code>, the int has no answer either, and Python falls back to comparing identity.',
         lines: [13],
         memory: {
           frames: [{ name: 'global', vars: D4_NAMES.concat([Object.assign({}, SAME_TRUE, { state: 'new' })]) }],
@@ -883,7 +883,7 @@ found = p in seen`,
       },
       {
         title: 'Nothing is filed under the new hash, so <code>found</code> is <code>False</code>',
-        desc: 'The set compares stored hashes first, and no entry has the new one, so <code>__eq__</code> is never even called. <code>found</code> is <code>False</code>, though <code>p</code> is plainly inside: <code>len(seen)</code> is 1 and <code>p in list(seen)</code> is <code>True</code>. Looking for <code>Point(1, 2)</code> fails too. Its hash matches the stored one, but then <code>__eq__</code> compares it with the changed <code>p</code> and says no.',
+        desc: 'The set compares stored hashes first, and no entry has the new one, so <code>__eq__</code> is never called. <code>found</code> is <code>False</code>, though <code>p</code> is still inside: <code>len(seen)</code> is 1 and <code>p in list(seen)</code> is <code>True</code>. Looking for <code>Point(1, 2)</code> fails too. Its hash matches the stored one, but then <code>__eq__</code> compares it with the changed <code>p</code> and says no.',
         lines: [17],
         memory: {
           frames: [{ name: 'global', vars: [D5_CLASS, D5_P, D5_SEEN,

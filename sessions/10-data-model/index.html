@@ -301,16 +301,6 @@
         </div>
       </section>
 
-      <div class="demo-guide">
-        <div class="demo-guide__step"><span class="demo-guide__badge">1</span> Choose a demo</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">2</span> Step with <kbd>&rarr;</kbd> or Play</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">3</span> Find the class that answers</div>
-        <span class="demo-guide__arrow">&rsaquo;</span>
-        <div class="demo-guide__step"><span class="demo-guide__badge">4</span> Read the model below</div>
-      </div>
-
       <div class="mem-legend" aria-label="How to read the memory diagram">
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--stack"></span> Call stack: your code, plus a frame while one of your special methods runs</div>
         <div class="mem-legend__item"><span class="mem-legend__swatch mem-legend__swatch--heap"></span> Classes with their methods, instances with their data, and built-ins like <code>object</code></div>
@@ -478,7 +468,7 @@
         <div>
           <div class="callout__title">Why the class, and not the instance</div>
           <div class="callout__body">
-            The Python docs give the sharpest reason. A class is an object too, so <code>repr(Point)</code> has to describe the class. If the search started in <code>Point</code>'s own namespace, it would find the <code>__repr__</code> written for points and call it with no point to work on. Looking on the type keeps the two apart: the type of <code>p</code> is <code>Point</code>, and the type of <code>Point</code> is <code>type</code>. It's faster as well. CPython keeps a table of these methods for every class, filled in when the class is created and refreshed when you assign one to the class, so <code>len(x)</code> reads one entry instead of searching dictionaries.
+            The Python docs give this reason. A class is an object too, so <code>repr(Point)</code> has to describe the class. If the search started in <code>Point</code>'s own namespace, it would find the <code>__repr__</code> written for points and call it with no point to work on. Looking on the type keeps the two apart: the type of <code>p</code> is <code>Point</code>, and the type of <code>Point</code> is <code>type</code>. It's faster as well. CPython copies these methods into a table on every class when the class is made, and updates it when you assign one to the class, so <code>len(x)</code> reads one entry. The search in the demos is what that table was built from.
           </div>
         </div>
       </div>
@@ -498,7 +488,7 @@
           A repr is a name badge for developers: it says what the object is, ideally in a form you could type back in. A str is the friendly version you'd show a user. If you only write one, write the badge, because Python falls back to it when there's no friendly version.
         </p>
         <p class="then-precise">
-          <code>repr()</code> is what the REPL shows, what debuggers and <code>!r</code> in an f-string use, and what every container uses for its items. <code>str()</code> is what <code>print</code>, f-strings and <code>format()</code> use. <code>object.__str__</code> calls <code>repr</code>, so a class with only <code>__repr__</code> looks right everywhere. A class with only <code>__str__</code> prints nicely on its own and turns back into <code>&lt;__main__.Point object at 0x...&gt;</code> inside a list.
+          <code>repr()</code> is what the REPL shows, what debuggers and <code>!r</code> in an f-string use, and what every container uses for its items. <code>str()</code> is what <code>print</code>, f-strings and <code>format()</code> use. <code>object.__str__</code> calls <code>repr</code>, so a class with only <code>__repr__</code> looks right everywhere. 
         </p>
 
         <div class="code-block">
@@ -543,10 +533,10 @@ p = <span class="tok-cls">Point</span>(<span class="tok-num">3</span>, <span cla
         <h2>Operators: the left side is asked first</h2>
         <p class="in-plain">
           <span class="in-plain__label">In plain words</span>
-          Two people reach the till together and one of them has to pay. The person on the left is asked first. If they say they can't, the person on the right is asked. If both say no, nobody pays, and there's a scene.
+          Two people reach the till together and one of them has to pay. The person on the left is asked first. If they say they can't, the person on the right is asked. If both say no, nobody pays.
         </p>
         <p class="then-precise">
-          <code>a * b</code> calls <code>type(a).__mul__(a, b)</code>. If that method is missing or returns <code>NotImplemented</code>, and <code>b</code> is of a different type, Python calls the reflected method <code>type(b).__rmul__(b, a)</code>. If that's missing or returns <code>NotImplemented</code> too, it raises <code>TypeError: unsupported operand type(s)</code>. There's one exception to left first: when <code>b</code>'s type is a subclass of <code>a</code>'s type and overrides the reflected method, <code>b</code> is asked first, so a subclass can take over from its parent.
+          <code>a * b</code> can try two methods, one on each side, in the order below. There's one exception to left first: when <code>b</code>'s type is a subclass of <code>a</code>'s type and overrides the reflected method, <code>b</code> is asked first, so a subclass can take over from its parent.
         </p>
 
         <div class="flow-grid">
@@ -568,7 +558,7 @@ p = <span class="tok-cls">Point</span>(<span class="tok-num">3</span>, <span cla
             <div class="section-label">3 &middot; Neither</div>
             <h3><code>TypeError</code></h3>
             <p>
-              Both declined, so Python raises <code>unsupported operand type(s) for *</code>, naming both types. That message is only right if your methods returned <code>NotImplemented</code> instead of raising.
+              Both declined, so Python raises <code>unsupported operand type(s) for *</code>, naming both types. 
             </p>
           </div>
         </div>
@@ -628,7 +618,7 @@ p = <span class="tok-cls">Point</span>(<span class="tok-num">3</span>, <span cla
         <div class="key-idea">
           <div class="key-idea__icon">2</div>
           <p>
-            <strong>Values that change: define <code>__eq__</code> only.</strong> Leave the class unhashable, and when you need a dict, key it by something that stays put, such as an id.
+            <strong>Values that change: define <code>__eq__</code> only.</strong> Leave the class unhashable, and when you need a dict, key it by something that stays put, such as an ID number.
           </p>
         </div>
         <div class="key-idea">
@@ -724,7 +714,7 @@ p.x = <span class="tok-num">10</span>                   <span class="tok-cmt"># 
           <div>
             <div class="callout__title">Frozen is a strong hint, not a lock</div>
             <div class="callout__body">
-              <code>object.__setattr__(p, "x", 10)</code> still gets through, because it skips the class's own <code>__setattr__</code>. That's how the generated <code>__init__</code> stores the fields of a frozen class in the first place. Nobody does it by accident, and accidents are what frozen protects against.
+              <code>object.__setattr__(p, "x", 10)</code> still gets through, because it skips the class's own <code>__setattr__</code>. That's how the generated <code>__init__</code> stores the fields of a frozen class in the first place.  Frozen stops accidents, not someone determined.
             </div>
           </div>
         </div>
@@ -732,7 +722,7 @@ p.x = <span class="tok-num">10</span>                   <span class="tok-cmt"># 
         <div class="recap-box">
           <div class="recap-box__label">What you should be able to draw</div>
           <p>
-            A class namespace with special methods in it, and a lookup that starts at <code>type(x)</code> and walks to <code>object</code> without looking inside the instance. Two operands: the left one asked first, a <code>NotImplemented</code>, then the right one's reflected method. A class whose <code>__eq__</code> arrived with <code>__hash__ = None</code>. And a set entry filed under a hash its object no longer has. Draw those four and you can predict every case in this session.
+            A class namespace with special methods in it, and a lookup that starts at <code>type(x)</code> and walks to <code>object</code> without looking inside the instance. Two operands: the left one asked first, a <code>NotImplemented</code>, then the right one's reflected method. A class whose <code>__eq__</code> arrived with <code>__hash__ = None</code>. And a set entry filed under a hash its object no longer has. 
           </p>
         </div>
       </div>
