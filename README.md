@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/images/banner.png" alt="Py Internals: learn Python from the inside out. A list with two names, shown as a memory diagram" width="800" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/images/banner-dark.png">
+    <img src="assets/images/banner.png" alt="Py Internals. See what Python does in memory, one line at a time." width="100%">
+  </picture>
 </p>
 
 # Py Internals
@@ -90,7 +93,10 @@ The [licenses](#license) ask for credit and, for the course content, that change
 A session is not a video. It is a small Python program, authored as a sequence of memory snapshots. Each snapshot says which frames exist, which names are bound, which heap objects are alive and what their reference counts are. A shared engine turns a snapshot into the diagram, and an animator owns the clock.
 
 <p align="center">
-  <img src="assets/images/architecture.png" alt="Architecture: session.js and index.html are written by hand, the shared engine (Core, Animator, MemoryViz, Syntax) runs them in the browser, and build_seo.py generates the metadata that GitHub Pages serves" width="860" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/images/architecture-dark.png">
+    <img src="assets/images/architecture.png" alt="Py Internals architecture: contributors write session.js and index.html, build_seo.py generates the metadata files, GitHub Pages serves everything, and a small JavaScript engine plays each step in the browser." width="900">
+  </picture>
 </p>
 
 Because the content and the renderer are separate, a new lesson needs new data and not a new visualiser. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) walks through each piece.
@@ -201,3 +207,5 @@ Inspired by the work of:
 - [Python Tutor](https://pythontutor.com/) by Philip Guo, the original Python visualiser
 - [CPython Developer's Guide](https://devguide.python.org/), the source of truth
 - [Fluent Python](https://www.oreilly.com/library/view/fluent-python-2nd/9781492056348/) by Luciano Ramalho, the book that made Python's object model click
+
+There is a longer write-up of this project on [my portfolio](https://inboxpraveen.github.io/projects/project-13.html).

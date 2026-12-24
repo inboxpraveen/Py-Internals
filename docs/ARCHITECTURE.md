@@ -2,7 +2,12 @@
 
 Py Internals is a folder of static files. There is no server, no framework and no build step between the source and what a reader gets. This page explains how the pieces fit, so you can change one without breaking the others.
 
-![How Py Internals fits together: session files are written by hand, the shared engine runs them in the browser, and a Python script generates the SEO files that get committed and served by GitHub Pages](../assets/images/architecture.png)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../assets/images/architecture-dark.png">
+    <img src="../assets/images/architecture.png" alt="Py Internals architecture: contributors write session.js and index.html, build_seo.py generates the metadata files, GitHub Pages serves everything, and a small JavaScript engine plays each step in the browser." width="900">
+  </picture>
+</p>
 
 The diagram has three stages. A contributor **writes** a session. The reader's browser **runs** it with the shared engine. The maintainer **publishes** by regenerating the metadata files and pushing.
 
