@@ -160,12 +160,8 @@ PJ.Syntax = (function () {
         ? (spanTop + spanBottom) / 2
         : tops[0] + rows[0].offsetHeight / 2;
       const top = centre - container.clientHeight / 2;
-      container.scrollTo({ top: Math.max(0, top), behavior: calmMotion() ? 'auto' : 'smooth' });
+      container.scrollTo({ top: Math.max(0, top), behavior: PJ.Core.calmMotion() ? 'auto' : 'smooth' });
     }
-  }
-
-  function calmMotion() {
-    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
   /**
@@ -179,5 +175,5 @@ PJ.Syntax = (function () {
     });
   }
 
-  return { highlight, render, highlightLines, markExecuted, calmMotion };
+  return { highlight, render, highlightLines, markExecuted };
 })();
