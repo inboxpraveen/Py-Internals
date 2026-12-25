@@ -31,11 +31,11 @@ PJ.Syntax = (function () {
      class attribute, and lost string placeholders that landed in comments. */
   const TOKEN = new RegExp([
     '("""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\')',   // 1 triple-quoted string
-    '("[^"\\n]*"|\'[^\'\\n]*\')',                  // 2 single-line string
+    '("(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\')', // 2 single-line string, escapes included
     '(#[^\\n]*)',                                  // 3 comment
     '(@[A-Za-z_][\\w.]*)',                         // 4 decorator
     '([A-Za-z_]\\w*)',                             // 5 word
-    '(\\d+\\.?\\d*)',                              // 6 number
+    '(0[xXoObB][\\da-fA-F_]+|\\d[\\d_]*(?:\\.[\\d_]*)?(?:[eE][+-]?\\d+)?)', // 6 number
   ].join('|'), 'g');
 
   function escapeHTML(text) {

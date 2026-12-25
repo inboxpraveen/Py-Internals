@@ -22,13 +22,20 @@ PJ.COURSE = [
 
 PJ.Core = (function () {
 
+  /** Finished session ids as stored: strings only, each once. Never throws. */
   function _readCompleted() {
     try {
       const saved = JSON.parse(localStorage.getItem('pj_completed') || '[]');
-      return Array.isArray(saved) ? saved : [];
+      if (!Array.isArray(saved)) return [];
+      return [...new Set(saved.filter((id) => typeof id === 'string'))];
     } catch (err) {
       return [];
     }
+  }
+
+  /** Another tab may have finished a session since this page loaded. */
+  function _syncCompleted() {
+    state.completedSessions = [...new Set([..._readCompleted(), ...state.completedSessions])];
   }
 
   const state = {
@@ -44,6 +51,7 @@ PJ.Core = (function () {
     _animateHeroEntrance();
     _rememberVisit();
     _initHome();
+    _watchProgress();
     _initQuizzes();
     _initReadProgress();
     _initSidebarSpy();
@@ -182,87 +190,82 @@ PJ.Core = (function () {
   }
 
   function markSessionComplete(sessionId) {
-    if (!state.completedSessions.includes(sessionId)) {
-      state.completedSessions.push(sessionId);
-      try {
-        localStorage.setItem('pj_completed', JSON.stringify(state.completedSessions));
-      } catch (err) { /* private browsing, so progress just won't persist */ }
-    }
+    // Read before writing. Writing this page's own list back would drop
+    // whatever a second tab saved in the meantime.
+    _syncCompleted();
+    if (!state.completedSessions.includes(sessionId)) state.completedSessions.push(sessionId);
+    try {
+      localStorage.setItem('pj_completed', JSON.stringify(state.completedSessions));
+    } catch (err) { /* private browsing, so progress just won't persist */ }
   }
 
   function isSessionComplete(sessionId) {
     return state.completedSessions.includes(sessionId);
   }
 
+  /** The first live session without a finished quiz, or null when all are done. */
   function nextIncomplete() {
-    return liveSessions().find((s) => !isSessionComplete(s.id)) || liveSessions()[0];
+    return liveSessions().find((s) => !isSessionComplete(s.id)) || null;
   }
 
+  /** Where "Continue" goes: the session you left half done, else the next new one. */
+  function _resumeTarget() {
+    const last = liveSessions().find((s) => s.id === _lastVisited());
+    return last && !isSessionComplete(last.id) ? last : nextIncomplete();
+  }
+
+  /** The homepage repaints when progress changes elsewhere: in another tab, or
+      on a session page you came back from with the browser's back button. */
+  function _watchProgress() {
+    if (!document.getElementById('startCta')) return;
+    const refresh = () => { _syncCompleted(); _initHome(); };
+    window.addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('pj_')) refresh(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+  }
+
+  /** Safe to run again: every branch sets the whole state, not just its own part. */
   function _initHome() {
+    const live = liveSessions();
+    const done = live.filter((s) => isSessionComplete(s.id)).length;
+    const next = nextIncomplete();
+    const last = PJ.COURSE.find((s) => s.id === _lastVisited());
+
     const start = document.getElementById('startCta');
     if (start) {
-      const target = nextIncomplete();
-      const last = _lastVisited();
-      const completed = state.completedSessions.length;
-      if (completed > 0 || last) {
-        start.textContent = '';
-        start.append('Continue Learning');
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.setAttribute('width', '16');
-        svg.setAttribute('height', '16');
-        svg.setAttribute('viewBox', '0 0 16 16');
-        svg.innerHTML = '<path d="M6.5 3L11.5 8L6.5 13" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
-        start.appendChild(svg);
+      const target = _resumeTarget();
+      const label = start.querySelector('[data-role="cta-label"]') || start;
+      if (!target) {
+        label.textContent = 'Read any session again';
+        start.setAttribute('href', '#sessions');
+      } else {
+        label.textContent = done > 0 || last ? `Continue with Session ${target.num}` : `Start with Session ${target.num}`;
+        start.setAttribute('href', sessionHref(target.id));
       }
-      start.setAttribute('href', sessionHref(target.id));
     }
 
     const lastNote = document.getElementById('lastSessionNote');
     if (lastNote) {
-      const lastId = _lastVisited();
-      const last = PJ.COURSE.find((s) => s.id === lastId);
+      lastNote.hidden = !last;
       if (last) {
-        lastNote.hidden = false;
-        lastNote.innerHTML = `Last opened: <a href="${sessionHref(last.id)}">Session ${last.num}: ${last.title}</a>`;
+        const link = document.createElement('a');
+        link.href = sessionHref(last.id);
+        link.textContent = `Session ${last.num}: ${last.title}`;
+        lastNote.replaceChildren('Last opened: ', link);
       }
     }
 
     const chip = document.getElementById('homeProgressChip');
     if (chip) {
-      const done = state.completedSessions.filter((id) =>
-        liveSessions().some((s) => s.id === id)
-      ).length;
-      const total = liveSessions().length;
-      chip.textContent = done === 0
-        ? `${total} live sessions`
-        : `${done} of ${total} sessions complete`;
+      chip.textContent = done === 0 ? `${live.length} live sessions` : `${done} of ${live.length} sessions complete`;
     }
 
-    document.querySelectorAll('.session-card[data-session]').forEach((card) => {
-      const id = card.dataset.session;
-      const session = PJ.COURSE.find((s) => s.id === id);
-      if (!session) return;
-
-      let badge = card.querySelector('.session-card__status');
-      if (!badge) {
-        badge = document.createElement('span');
-        badge.className = 'session-card__status';
-        card.appendChild(badge);
-      }
-
-      if (session.status !== 'live') {
-        badge.textContent = 'Soon';
-        return;
-      }
-      if (isSessionComplete(id)) {
-        badge.textContent = 'Done';
-        badge.classList.add('is-done');
-      } else if (nextIncomplete()?.id === id) {
-        badge.textContent = 'Start here';
-        badge.classList.add('is-next');
-      } else {
-        badge.textContent = 'Open';
-      }
+    document.querySelectorAll('[data-session] .session-card__status').forEach((badge) => {
+      const id = badge.closest('[data-session]').dataset.session;
+      const isDone = isSessionComplete(id);
+      const isNext = !isDone && next !== null && next.id === id;
+      badge.textContent = isDone ? 'Done' : isNext ? 'Start here' : '';
+      badge.classList.toggle('is-done', isDone);
+      badge.classList.toggle('is-next', isNext);
     });
   }
 
@@ -306,8 +309,7 @@ PJ.Core = (function () {
         quiz.querySelector('.quiz-score')?.remove();
         const first = cards[0];
         if (first) {
-          const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          first.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+          first.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' });
           first.querySelector('.quiz-option')?.focus({ preventScroll: true });
         }
       }
@@ -481,7 +483,7 @@ PJ.Core = (function () {
 
   function scrollToSection(selector) {
     const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 
   function formatPyValue(val, type) {
@@ -513,6 +515,11 @@ PJ.Core = (function () {
     return map[type] || 'var(--clr-text)';
   }
 
+  /** True when the reader has asked their system for less movement. */
+  function calmMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   function sleep(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
@@ -540,6 +547,7 @@ PJ.Core = (function () {
     scrollToSection,
     formatPyValue,
     getTypeColor,
+    calmMotion,
     sleep,
     debounce,
     state,

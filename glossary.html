@@ -835,7 +835,7 @@
     <button type="button" class="glossary-filter" data-filter="data-model" aria-pressed="false">Data model</button>
   </div>
   <p class="glossary-count" id="glossaryCount" role="status"></p>
-  <p class="glossary-empty" id="glossaryEmpty">No terms match that search.</p>
+  <p class="glossary-empty" id="glossaryEmpty" hidden>No terms match that search.</p>
 
   <section class="glossary-group" data-group="objects">
     <h2>Objects and names</h2>
@@ -1239,59 +1239,6 @@
 </footer>
 
 <script src="assets/js/core.js"></script>
-<script>
-  const input = document.getElementById('glossarySearch');
-  const terms = [...document.querySelectorAll('.term')];
-  const empty = document.getElementById('glossaryEmpty');
-  const count = document.getElementById('glossaryCount');
-  const filters = [...document.querySelectorAll('.glossary-filter')];
-  let activeGroup = 'all';
-
-  function applyFilter() {
-    const q = input.value.trim().toLowerCase();
-    let shown = 0;
-    terms.forEach((el) => {
-      const group = el.closest('.glossary-group')?.dataset.group;
-      const inGroup = activeGroup === 'all' || group === activeGroup;
-      const hay = (el.dataset.terms + ' ' + el.innerText).toLowerCase();
-      const match = inGroup && (!q || hay.includes(q));
-      el.classList.toggle('is-hidden', !match);
-      if (match) shown += 1;
-    });
-    document.querySelectorAll('.glossary-group').forEach((group) => {
-      const any = [...group.querySelectorAll('.term')].some((t) => !t.classList.contains('is-hidden'));
-      group.style.display = any ? '' : 'none';
-    });
-    empty.style.display = shown ? 'none' : 'block';
-    count.textContent = shown === terms.length
-      ? `${terms.length} terms`
-      : shown ? `Showing ${shown} of ${terms.length} terms` : '';
-  }
-
-  input.addEventListener('input', applyFilter);
-  applyFilter();
-  filters.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeGroup = btn.dataset.filter;
-      filters.forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
-      applyFilter();
-    });
-  });
-
-  const hash = decodeURIComponent((location.hash || '').slice(1)).toLowerCase();
-  if (hash) {
-    const target = document.getElementById(hash) || terms.find((el) => {
-      const title = el.querySelector('h3')?.textContent.toLowerCase() || '';
-      return title === hash || (el.dataset.terms || '').toLowerCase().split(/\s+/).includes(hash);
-    });
-    if (target) {
-      target.classList.add('is-target');
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  }
-</script>
+<script src="assets/js/glossary.js"></script>
 </body>
 </html>
