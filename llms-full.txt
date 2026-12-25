@@ -65,12 +65,11 @@ Every object has an identity that stays fixed for as long as it lives. `id(x)` r
 **same `id()` point to the same object**. (Once an object is freed, a new one can reuse its id.)
 
 ```python
-
 x = 42
 y = x
 
 print(id(x) == id(y)) # True, same object
-print(x is y) # True, 'is' checks identity
+print(x $1 $2
 
 ```
 
@@ -138,7 +137,6 @@ deleted (`del x`), or goes away when its function returns.
 When the refcount reaches **0**, CPython frees the object on the spot.
 
 ```python
-
 import sys
 
 x = [1, 2, 3]
@@ -181,7 +179,6 @@ The old object is untouched. It just loses one reference.
 Every name pointing at that object observes the change.
 
 ```python
-
 # ── REBINDING (immutable types) ─────────────────────────────
 s = "hello"
 t = s # both point to the same "hello" object
@@ -570,7 +567,6 @@ writes to the innermost ring unless you declare `global` or `nonlocal`.
 Here are all four rings in one program. `len` is just a name like any other, and Python walks out to the last ring to find it:
 
 ```python
-
 TAX = 0.2 # G: global
 
 def outer():
@@ -625,7 +621,6 @@ leftover positionals into a tuple, and `**name` sweeps up the leftover keywords
 into a dict.
 
 ```python
-
 def order(item, qty=1, *extras, note=None, **tags):
 ...
 
@@ -1043,7 +1038,6 @@ List multiplication repeats *references*, the same way a shallow copy does. The 
 runs `[0] * 3` once per row, so each row is a separate object.
 
 ```python
-
 grid = [[0] * 3] * 3 # three names for ONE row
 grid[0][0] = 1
 print(grid) # [[1, 0, 0], [1, 0, 0], [1, 0, 0]]
@@ -1081,7 +1075,6 @@ The caller sees the new score.
 `book` name still points to the old dict.
 
 ```python
-
 def add_score(scores):
 scores["math"].append(95) # mutates caller-visible list
 scores = {"math": []} # rebinds only the local name
