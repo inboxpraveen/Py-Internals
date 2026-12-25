@@ -11,11 +11,15 @@ It rewrites the blocks between the `<!-- seo:head -->` and
 files. Everything it writes is committed, so the live site needs no build step.
 Modified dates come from git (the last commit that changed a page outside the
 generated blocks), so running the script again does not bump them.
-Requires Pillow (for the cards) and node (to read each session's demo steps).
+Requires node (to read each session's demo steps) and Pillow (for the cards).
+With fonttools and brotli installed the cards use the site's own fonts;
+without them, whatever the system has. `python tools/build_seo.py nocards`
+skips the cards, and then needs only node.
+.github/workflows/checks.yml runs that and fails if it changes anything.
 """
 import html
+import io
 import json
-import os
 import re
 import subprocess
 import sys
@@ -36,7 +40,6 @@ PAGES = [
         'id': 'home', 'path': '', 'file': 'index.html', 'type': 'website',
         'title': 'Py Internals: Learn How Python Really Works, Visually',
         'og_title': 'Py Internals: Learn Python from the Inside Out',
-        'card_eyebrow': 'Open source · Free · Interactive',
         'card_title': 'Learn Python the way it actually works',
         'description': 'A free, open-source Python course that shows what your code does in memory. Step through names, frames, references, classes, generators, the GIL, exceptions and imports.',
     },
@@ -44,7 +47,6 @@ PAGES = [
         'id': 'glossary', 'path': 'glossary.html', 'file': 'glossary.html', 'type': 'website',
         'title': 'Python Internals Glossary: Names, Frames, Refcounts, GIL',
         'og_title': 'Py Internals Glossary',
-        'card_eyebrow': 'Glossary',
         'card_title': 'The words the course uses, in plain English',
         'description': 'Plain-English definitions for the words you meet while learning how Python works: names, objects, frames, closures, generators, decorators, the GIL, exceptions and modules.',
     },
@@ -125,7 +127,6 @@ for p in PAGES:
         p['path'] = f"sessions/{p['id']}/"
         p['file'] = f"sessions/{p['id']}/index.html"
         p['og_title'] = p['title'].split(' | ')[0]
-        p['card_eyebrow'] = f"{p['section']} · Session {p['num']}"
         p['card_title'] = p['h1']
     p['url'] = SITE + p['path']
     p['og_image'] = f"assets/images/og/{p['id']}.png"
@@ -306,7 +307,7 @@ def head_block(page):
         f'  <meta name="twitter:description" content="{esc(page["description"])}" />',
         f'  <meta name="twitter:image" content="{page["og_image_url"]}" />',
         f'  <link rel="alternate" type="application/atom+xml" title="Py Internals sessions" href="{SITE}feed.xml" />',
-        f'  <link rel="manifest" href="{SITE}manifest.webmanifest" />',
+        f'  <link rel="manifest" href="{"../" * page["file"].count("/")}manifest.webmanifest" />',
         '  <script type="application/ld+json">',
         json_ld(page),
         '  </script>',
@@ -403,10 +404,11 @@ def write_manifest():
     data = {
         'name': 'Py Internals', 'short_name': 'Py Internals',
         'description': 'Learn Python from the inside out: an interactive course that shows what your code does in memory.',
-        'start_url': SITE, 'scope': SITE, 'display': 'standalone',
-        'background_color': '#FAFAF7', 'theme_color': '#1A6B5C', 'lang': 'en',
-        'icons': [{'src': SITE + 'assets/images/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
-                  {'src': SITE + 'assets/images/logo.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}],
+        # relative to the manifest, so a fork or a local copy installs itself
+        'start_url': './', 'scope': './', 'display': 'standalone',
+        'background_color': '#FCF9EE', 'theme_color': '#FFE9A3', 'lang': 'en',
+        'icons': [{'src': 'assets/images/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+                  {'src': 'assets/images/logo.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}],
     }
     write('manifest.webmanifest', json.dumps(data, indent=2) + '\n')
 
@@ -634,91 +636,90 @@ def write_llms_full():
 
 # ─────────────────────────── Open Graph cards ───────────────────────────
 
+def card_font(name, size, weight=None, system='arial.ttf'):
+    """A font from assets/fonts, unpacked from woff2 because Pillow cannot read it."""
+    from PIL import ImageFont
+    try:
+        from fontTools.ttLib import TTFont
+        unpacked = io.BytesIO()
+        font = TTFont(ROOT / 'assets' / 'fonts' / f'{name}.woff2')
+        font.flavor = None
+        font.save(unpacked)
+        unpacked.seek(0)
+        loaded = ImageFont.truetype(unpacked, size)
+        if weight:
+            loaded.set_variation_by_axes([weight])
+        return loaded
+    except ImportError:
+        try:
+            return ImageFont.truetype(system, size)
+        except OSError:
+            return ImageFont.load_default(size)
+
+
 def render_card(page):
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
     W, H = 1200, 630
-    cream, teal, teal_lt, ink, ink2, ink3, border = '#FAFAF7', '#1A6B5C', '#E6F4F1', '#1A1A18', '#4A4A44', '#6E6E64', '#E2E2D8'
-    fonts_dir = Path(os.environ.get('WINDIR', 'C:/Windows')) / 'Fonts'
+    paper, ink, spot, surface, code, ref = '#FFE9A3', '#1C3A72', '#D6452A', '#FFFEFA', '#16284D', '#94420E'
+    sans = lambda size, weight=600: card_font('anek-latin', size, weight, 'arialbd.ttf')
+    read = card_font('newsreader', 29, 400, 'georgia.ttf')
+    mono = card_font('jetbrains-mono', 21, 500, 'consola.ttf')
 
-    def font(name, size, fallback='arial.ttf'):
-        for candidate in (name, fallback):
-            try:
-                return ImageFont.truetype(str(fonts_dir / candidate), size)
-            except OSError:
-                continue
-        return ImageFont.load_default()
-
-    serif_b = font('georgiab.ttf', 60)
-    sans = font('segoeui.ttf', 27)
-    sans_b = font('segoeuib.ttf', 22)
-    mono = font('consola.ttf', 21)
-
-    im = Image.new('RGB', (W, H), cream)
+    im = Image.new('RGB', (W, H), paper)
     d = ImageDraw.Draw(im)
-    d.rectangle([0, 0, 14, H], fill=teal)
 
-    # wordmark
-    logo = Image.open(ROOT / 'assets' / 'images' / 'icon-512.png').convert('RGBA').resize((48, 48), Image.LANCZOS)
-    im.paste(logo, (64, 52), logo)
-    d.text((128, 76), 'Py', font=font('georgiab.ttf', 30), fill=ink, anchor='lm')
-    d.text((128 + d.textlength('Py', font=font('georgiab.ttf', 30)), 76), 'Internals', font=font('georgiab.ttf', 30), fill=teal, anchor='lm')
+    logo = Image.open(ROOT / 'assets' / 'images' / 'icon-512.png').convert('RGB').resize((48, 48), Image.LANCZOS)
+    im.paste(logo, (64, 52))
+    d.text((128, 80), 'Py Internals', font=sans(34, 800), fill=ink, anchor='lm')
+    if 'num' in page:
+        d.text((W - 64, 80), f"Session {page['num']}", font=sans(26), fill=ink, anchor='rm')
 
-    # eyebrow
-    d.text((64, 160), page['card_eyebrow'].upper(), font=sans_b, fill=teal)
-
-    # title, wrapped to the left column
-    title = html.unescape(page['card_title'])
-    col_w = 700
-    size = 60
+    # title, as large as fits the left column in three lines
+    title, col_w, size = html.unescape(page['card_title']), 720, 84
     while True:
-        f = font('georgiab.ttf', size)
-        lines = []
-        for para in textwrap.wrap(title, width=max(10, int(col_w / (size * 0.52)))):
-            lines.append(para)
-        if len(lines) <= 3 or size <= 40:
+        f = sans(size, 800)
+        lines = ['']
+        for word in title.split():
+            trial = f'{lines[-1]} {word}'.strip()
+            if lines[-1] and d.textlength(trial, font=f) > col_w:
+                lines.append(word)
+            else:
+                lines[-1] = trial
+        if (len(lines) <= 3 and max(d.textlength(l, font=f) for l in lines) <= col_w) or size <= 44:
             break
         size -= 4
-    y = 200
+    y = 146
     for line in lines:
         d.text((64, y), line, font=f, fill=ink)
-        y += int(size * 1.18)
+        y += int(size * 0.98)
 
-    # description, two lines max
-    desc = page['description']
-    wrapped = textwrap.wrap(desc, width=58)[:3]
-    if len(textwrap.wrap(desc, width=58)) > 3:
+    wrapped = textwrap.wrap(page['description'], width=54)
+    y += 30
+    room = (540 - y) // 38
+    if len(wrapped) > room:
+        wrapped = wrapped[:room]
         wrapped[-1] = wrapped[-1].rstrip('.,;') + '...'
-    y += 18
     for line in wrapped:
-        d.text((64, y), line, font=sans, fill=ink2)
+        d.text((64, y), line, font=read, fill=ink)
         y += 38
 
-    # a small memory diagram on the right: a namespace and two heap objects
-    x0, y0 = 860, 150
-    d.rounded_rectangle([x0, y0, x0 + 280, y0 + 118], radius=10, fill='white', outline=border, width=2)
-    d.rectangle([x0, y0, x0 + 280, y0 + 34], fill='#F4F4EF')
-    d.text((x0 + 14, y0 + 17), 'namespace', font=sans_b, fill=ink2, anchor='lm')
-    d.text((x0 + 14, y0 + 58), 'x   ->  0x7f10a0c0', font=mono, fill='#1A4B6B', anchor='lm')
-    d.text((x0 + 14, y0 + 92), 'nums ->  0x7f60f010', font=mono, fill='#1A4B6B', anchor='lm')
+    # the drawing the whole course is about: two names, one list
+    x0, y0 = 850, 176
+    d.rectangle([x0, y0, x0 + 286, y0 + 96], fill=code)
+    d.text((x0 + 20, y0 + 32), 'a = [1, 2]', font=mono, fill=paper, anchor='lm')
+    d.text((x0 + 20, y0 + 66), 'b = a', font=mono, fill=paper, anchor='lm')
+    for i, name in enumerate('ab'):
+        top = y0 + 128 + i * 72
+        d.rectangle([x0, top, x0 + 64, top + 52], fill=surface, outline=ink, width=3)
+        d.text((x0 + 32, top + 26), name, font=mono, fill=ink, anchor='mm')
+        d.line([x0 + 66, top + 26, x0 + 126, y0 + 190], fill=spot, width=5)
+    d.rectangle([x0 + 128, y0 + 150, x0 + 286, y0 + 230], fill=surface, outline=ink, width=3)
+    d.text((x0 + 207, y0 + 178), '[1, 2]', font=mono, fill=ink, anchor='mm')
+    d.text((x0 + 207, y0 + 208), 'refs: 2', font=mono, fill=ref, anchor='mm')
 
-    def heap_box(y, chip, chip_fill, chip_ink, value, refs):
-        d.rounded_rectangle([x0, y, x0 + 280, y + 96], radius=10, fill='white', outline=border, width=2)
-        d.rectangle([x0, y, x0 + 6, y + 96], fill=teal)
-        d.rounded_rectangle([x0 + 18, y + 12, x0 + 18 + 18 + int(d.textlength(chip, font=sans_b)), y + 38], radius=13, fill=chip_fill)
-        d.text((x0 + 27, y + 25), chip, font=sans_b, fill=chip_ink, anchor='lm')
-        d.text((x0 + 264, y + 25), f'refs: {refs}', font=mono, fill=ink3, anchor='rm')
-        d.text((x0 + 18, y + 68), value, font=mono, fill=ink, anchor='lm')
-
-    heap_box(y0 + 140, 'int', '#EBF4FC', '#1A5C8A', '42', '\u221e')
-    heap_box(y0 + 252, 'list', '#EBF5FC', '#1A6B8A', '[10, 20, 30]', '1')
-    # arrows from the namespace rows to the boxes
-    d.line([x0 + 240, y0 + 58, x0 + 300, y0 + 58, x0 + 300, y0 + 188, x0 + 282, y0 + 188], fill='#B85C1A', width=3)
-    d.line([x0 + 258, y0 + 92, x0 + 316, y0 + 92, x0 + 316, y0 + 300, x0 + 282, y0 + 300], fill='#B85C1A', width=3)
-
-    # footer
-    d.line([64, 560, W - 64, 560], fill=border, width=2)
-    d.text((64, 590), 'inboxpraveen.github.io/Py-Internals', font=sans_b, fill=ink3, anchor='lm')
-    d.text((W - 64, 590), 'Free · Open source · No account needed', font=sans_b, fill=teal, anchor='rm')
+    d.line([64, 556, W - 64, 556], fill=ink, width=3)
+    d.text((64, 590), 'inboxpraveen.github.io/Py-Internals', font=sans(23), fill=ink, anchor='lm')
+    d.text((W - 64, 590), 'Free and open source, no account needed', font=sans(23), fill=ink, anchor='rm')
 
     out = ROOT / page['og_image']
     out.parent.mkdir(parents=True, exist_ok=True)

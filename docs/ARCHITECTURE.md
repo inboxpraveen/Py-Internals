@@ -26,22 +26,23 @@ Nothing is computed at runtime. A step shows only what its author wrote, which i
 
 ## 2. Run
 
-Every session loads the same four scripts, in this order, then its own `session.js`:
+Every session loads the same four scripts, in this order, then its own `session.js`. They sit in the `<head>` with `defer`, so the browser fetches them together and runs them once the page has been read:
 
 ```html
-<script src="../../assets/js/core.js"></script>
-<script src="../../assets/js/syntax.js"></script>
-<script src="../../assets/js/memory-viz.js"></script>
-<script src="../../assets/js/animator.js"></script>
-<script src="session.js"></script>
+<script defer src="../../assets/js/core.js"></script>
+<script defer src="../../assets/js/syntax.js"></script>
+<script defer src="../../assets/js/memory-viz.js"></script>
+<script defer src="../../assets/js/animator.js"></script>
+<script defer src="session.js"></script>
+<script src="../../assets/js/theme.js"></script>
 ```
 
-Each script adds one object to a shared `PJ` namespace.
+`theme.js` is on its own. It picks the day or night colours before the first paint, so it must not be deferred, and it runs the switch in the top bar. Each of the others adds one object to a shared `PJ` namespace.
 
 | Module | Job |
 | --- | --- |
-| `PJ.Core` (`core.js`) | Sidebar, the reading progress bar and current-section highlight, quizzes, the "Continue Learning" button on the homepage and saved progress. `PJ.Session.mount()` wires a whole lab together. |
-| `PJ.Animator` (`animator.js`) | Owns time. It holds the current step index and the autoplay timer, wires the play, previous, next, reset and speed controls, and calls `onStep(step, index, total)` whenever the step changes. It also owns the keyboard (arrows, Space, R), but only while the lab is on screen. |
+| `PJ.Core` (`core.js`) | Sidebar, the reading progress bar and current-section highlight, quizzes, the Continue button on the homepage and saved progress. `PJ.Session.mount()` wires a whole lab together. |
+| `PJ.Animator` (`animator.js`) | Owns time. It holds the current step index and the autoplay timer, wires the play, previous, next, reset and speed controls, and calls `onStep(step, index, total)` whenever the step changes. It also owns the keyboard (arrows, Space, R), but only while the lab is on screen, and it stops autoplay when the tab is hidden. |
 | `PJ.MemoryViz` (`memory-viz.js`) | `render(snapshot)` turns one snapshot into DOM: the frames on one side, the heap objects on the other, reference links, refcount badges and the new, rebound, mutated and about-to-be-collected states. `reveal()` scrolls the panel to what the step changed. Pointing at an address lights up its object and every name that shares it. |
 | `PJ.Syntax` (`syntax.js`) | Highlights Python source into numbered lines, marks the lines a step is about and scrolls the code panel (never the page) to keep them in view. |
 
@@ -52,20 +53,25 @@ When a session page loads, `PJ.Session.mount({ sessionId, demos, defaultDemo, de
 3. creates a `PJ.Animator` over the demo's steps, and
 4. on every step, calls `PJ.Syntax.highlightLines` with the step's `lines`, then `PJ.MemoryViz.render` and `reveal` with the step's `memory`.
 
+The homepage uses the same call, from `home.js`, for its five-line lab.
+
 Choosing another demo tears the animator down and repeats the same four steps. The animator and the visualiser never talk to each other directly, which is why a new kind of lesson needs new data and not a new renderer.
 
 ### What is stored on the reader's device
 
-Only two `localStorage` keys, both written by `core.js`. Every read and write is wrapped in a `try`, so the site still works when the browser blocks storage; progress just does not persist.
+Three `localStorage` keys, two written by `core.js` and one by `theme.js`. Every read and write is wrapped in a `try`, so the site still works when the browser blocks storage; progress just does not persist.
 
 - `pj_completed`: the ids of sessions whose quiz has been finished (every question answered).
 - `pj_last`: the id of the session opened most recently.
+- `pk-theme`: `light` or `dark`, once the reader has used the switch. The portfolio on the same address reads the same key.
 
-There are no cookies, no accounts and no analytics, and no page asks another site for anything. The fonts (Lora, DM Sans, JetBrains Mono, under the SIL Open Font License) are served from `assets/fonts/`.
+A second tab picks up the first two as they change, so finishing a session in one tab never undoes what another tab saved.
+
+There are no cookies, no accounts and no analytics, and no page asks another site for anything. A content security policy in every page makes the browser hold to that. The fonts (Anek Latin, Newsreader, JetBrains Mono, under the SIL Open Font License) are served from `assets/fonts/`, cut down to the characters the course uses. `base.css` also adjusts the system fonts shown while they load to the same widths, so the text does not jump when they arrive.
 
 ### Styles
 
-Six stylesheets in `assets/css/`, all driven by the custom properties in `base.css`, which also declares the self-hosted font faces: `base`, `layout`, `components`, `memory-viz`, `animations` and `session`. Anything a second session needs unchanged is promoted into these files. Anything only one session needs stays in that session's own page.
+Seven stylesheets in `assets/css/`, all driven by the custom properties in `base.css`, which also declares the font faces and the night colours. A session loads six: `base`, `layout`, `components`, `memory-viz`, `animations` and `session`. The homepage, the glossary and the 404 page load the ones they need plus `pages`. No page has styles of its own.
 
 ## 3. Publish
 
@@ -94,8 +100,8 @@ The output is committed, so the live site needs no build. Modified dates come fr
 ## Checking your changes
 
 ```bash
-node tools/check_sessions.js          # demo data: line numbers, heap refs, small ints, labels
+node tools/check_sessions.js          # demo data, links, content security policy
 python tools/build_seo.py nocards     # regenerate head tags, sitemap, feed, llms files
 ```
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) has the full list, including the browser checks.
+Both run on GitHub for every pull request (`.github/workflows/checks.yml`). [CONTRIBUTING.md](../CONTRIBUTING.md) has the full list, including the browser checks.

@@ -114,6 +114,12 @@
 
 .home-section:last-of-type { padding-bottom: var(--sp-20); }
 
+.home-section code.nowrap { white-space: nowrap; }
+
+/* Line the footer up with the content above it */
+.home + .footer { padding-inline: max(var(--sp-6), calc((100% - 1240px) / 2)); }
+.glossary + .footer { padding-inline: max(var(--sp-6), calc((100% - 1000px) / 2 + var(--sp-6))); }
+
 .home-section__head { margin-bottom: var(--sp-6); }
 .home-section__head h2 { font-size: var(--fs-2xl); font-weight: 800; }
 .home-section__head p { margin-top: var(--sp-2); font-family: var(--font-read); font-size: var(--fs-md); color: var(--clr-text-2); }

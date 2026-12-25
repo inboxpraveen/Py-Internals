@@ -20,26 +20,27 @@ Two small tools live in `tools/`. You only need them when you add or rename a pa
 
 | Tool | Needs | Does |
 | --- | --- | --- |
-| `tools/check_sessions.js` | node | Checks every session's demo data |
-| `tools/build_seo.py` | Python 3.10+, Pillow, node | Regenerates head tags, share cards, sitemap, feed and the `llms` files |
+| `tools/check_sessions.js` | node | Checks every session's demo data, and every page for missing files or anything the content security policy would block |
+| `tools/build_seo.py` | Python 3.10+, the packages in `tools/requirements.txt`, node | Regenerates head tags, share cards, sitemap, feed and the `llms` files |
 
 ```bash
-conda create -n py-internals python=3.13 pillow     # or: python -m venv .venv && pip install -r tools/requirements.txt
+conda create -n py-internals python=3.13     # or: python -m venv .venv
 conda activate py-internals
+pip install -r tools/requirements.txt
 ```
 
 ## Check your change
 
 ```bash
-node tools/check_sessions.js           # line numbers, heap refs, small ints, labels
+node tools/check_sessions.js           # demo data, links, content security policy
 python tools/build_seo.py nocards      # regenerate generated files (drop "nocards" if a title or description changed)
 python tools/build_seo.py nocards      # a second run should change nothing
 ```
 
-Then do the checks a script cannot do:
+The same two checks run on GitHub for every pull request. Then do the ones a script cannot do:
 
 1. **Run every Python claim through the interpreter.** If a step says an object is freed, show it with a `__del__`. If it quotes a refcount, measure it with `sys.getrefcount`. Small integers are immortal on Python 3.12 and later, so never draw one as garbage collected.
-2. **Look at it on a narrow screen.** Check 320, 375, 768 and a desktop width. Nothing should scroll sideways, and the busiest step of a demo should still fit.
+2. **Look at it on a narrow screen.** Check 320, 375, 768 and a desktop width. Nothing should scroll sideways, and the busiest step of a demo should still fit. Look at it by day and by night.
 3. **Step through every demo** in the lab and read the written section next to it.
 
 ## Where things live
@@ -47,7 +48,7 @@ Then do the checks a script cannot do:
 | Area | Path | Notes |
 | --- | --- | --- |
 | Sessions | `sessions/NN-topic/` | `index.html` is the page, `session.js` holds the demos |
-| Shared engine | `assets/js/` | `core.js`, `animator.js`, `memory-viz.js`, `syntax.js` |
+| Shared engine | `assets/js/` | `core.js`, `animator.js`, `memory-viz.js`, `syntax.js`, plus `theme.js` (day and night) and `home.js` |
 | Shared styles | `assets/css/` | Driven by the tokens in `base.css` |
 | Glossary | `glossary.html` | One entry per term, linked from the sessions |
 | Generated files | `sitemap.xml`, `feed.xml`, `llms*.txt`, `assets/images/og/` | Written by `tools/build_seo.py`. Do not edit by hand |
@@ -64,7 +65,7 @@ For anything bigger than a fix, open a [discussion](https://github.com/inboxprav
 ## Guidelines
 
 - **No dependencies.** Plain HTML, CSS and JavaScript. No build step, no framework, no bundler.
-- **Use the tokens.** CSS changes use the custom properties in `base.css`, with no hard-coded colours.
+- **Use the tokens.** CSS changes use the custom properties in `base.css`, with no hard-coded colours. A new colour needs a day and a night value.
 - **Keep it accurate.** A diagram that is simple is fine. A diagram that is wrong is not. If you simplify, say so in the text.
 - **Write plainly.** Short sentences, everyday words, commas and full stops instead of dashes. Explain the idea first, then name it.
 - **Do not edit generated files** by hand. Change the source and run the tool.

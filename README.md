@@ -7,10 +7,10 @@
 
 # Py Internals
 
-[![Live course](https://img.shields.io/badge/course-live-1A6B5C)](https://inboxpraveen.github.io/Py-Internals)
-[![Sessions](https://img.shields.io/badge/sessions-10-1A6B5C)](#course-content)
+[![Live course](https://img.shields.io/badge/course-live-1C3A72)](https://inboxpraveen.github.io/Py-Internals)
+[![Sessions](https://img.shields.io/badge/sessions-10-1C3A72)](#course-content)
 [![License](https://img.shields.io/badge/license-Apache%202.0%20%2B%20CC%20BY--SA%204.0-blue.svg)](#license)
-[![No build step](https://img.shields.io/badge/build-none-B85C1A)](docs/ARCHITECTURE.md)
+[![No build step](https://img.shields.io/badge/build-none-D6452A)](docs/ARCHITECTURE.md)
 [![Sponsor](https://img.shields.io/badge/sponsor-inboxpraveen-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/inboxpraveen)
 
 Py Internals is a free, open-source Python course that shows what your code does in memory. Every lesson is an animation you step through one line at a time: names pointing at objects, stack frames appearing and disappearing, reference counts going up and down, an exception climbing the call stack.
@@ -49,6 +49,8 @@ That gap, between using a tool and understanding it, is where bugs hide. It is w
 - **A glossary** with plain-English definitions you can search in the middle of a lesson.
 - **Written explanations** next to every lab, so each session also reads as an article.
 - **Works on a phone.** The layout is checked down to 320 pixels wide.
+- **Day and night.** It follows your system, and a switch in the top bar remembers your choice.
+- **Built for the keyboard and screen readers.** Every step of every demo is checked against the WCAG AA rules that a tool can test, in both colour schemes.
 - **Progress saved on your device.** Finished sessions are remembered in `localStorage`. Nothing is sent anywhere.
 
 ## Course content
@@ -106,7 +108,7 @@ Because the content and the renderer are separate, a new lesson needs new data a
 | Markup | Semantic HTML5 | Accessible, no framework needed |
 | Styles | Vanilla CSS with custom properties | Zero runtime, one set of design tokens |
 | Scripts | Plain `<script>` tags, no bundler | Trivial to read, fork and debug |
-| Fonts | [Lora](https://fonts.google.com/specimen/Lora), [DM Sans](https://fonts.google.com/specimen/DM+Sans) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), served from `assets/fonts/` | Editorial, readable, code-friendly, and no page calls another host |
+| Fonts | [Anek Latin](https://fonts.google.com/specimen/Anek+Latin), [Newsreader](https://fonts.google.com/specimen/Newsreader) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono), served from `assets/fonts/` | Clear headings, comfortable reading, code that lines up, and no page calls another host |
 | Hosting | GitHub Pages | Free, zero config, git-native |
 | Progress | `localStorage` | No backend to run or secure |
 | Findability | `tools/build_seo.py` | Head tags, JSON-LD, share cards, sitemap, feed and `llms.txt`, all committed |
@@ -117,7 +119,7 @@ Because the content and the renderer are separate, a new lesson needs new data a
 
 **One thing per step.** Each animation step introduces one new idea. No step ever asks you to track two changes at once.
 
-**Beautiful enough to take seriously.** The design is deliberate: warm cream backgrounds, editorial typography, restrained colour. Learning tools don't have to look like homework.
+**Beautiful enough to take seriously.** The design is deliberate: yellow paper, navy ink, one red, and colour in the lab only where it means something. Learning tools don't have to look like homework.
 
 You can study the source and build on it under the [licenses below](#license). Keep the credit the licenses ask for. The implementation guide explains how to add a session.
 
@@ -135,13 +137,13 @@ Then open <http://localhost:8000>.
 
 Opening the files straight from disk mostly works, but a local server keeps the browser cache and the `localStorage` origin behaving the way they will in production.
 
-To check a change, run `node tools/check_sessions.js`. To regenerate the head tags, sitemap, feed and `llms` files after adding or retitling a page, run `python tools/build_seo.py` (it needs Python 3.10+, Pillow and node, see [CONTRIBUTING.md](CONTRIBUTING.md)).
+To check a change, run `node tools/check_sessions.js` (GitHub runs it on every pull request too). To regenerate the head tags, sitemap, feed and `llms` files after adding or retitling a page, run `python tools/build_seo.py` (it needs Python 3.10+, Pillow and node, see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Project structure
 
 ```
 Py-Internals/
-├── index.html                 Course homepage and session grid
+├── index.html                 Course homepage, with a small working lab
 ├── glossary.html              Searchable term list
 ├── 404.html                   Not-found page with every session linked
 ├── LICENSE, LICENSE-CONTENT.txt, NOTICE    Apache-2.0 for the code, CC BY-SA 4.0 for the content
@@ -152,16 +154,16 @@ Py-Internals/
 │   └── ARCHITECTURE.md        How the engine, the sessions and the build tool fit together
 │
 ├── assets/
-│   ├── css/                   base, layout, components, memory-viz, animations, session
-│   ├── js/                    core, animator, memory-viz, syntax  (the PJ namespace)
-│   ├── fonts/                 Lora, DM Sans and JetBrains Mono (woff2) with their OFL license texts
+│   ├── css/                   base, layout, components, memory-viz, animations, session, pages
+│   ├── js/                    core, animator, memory-viz, syntax (the PJ namespace), theme, home
+│   ├── fonts/                 Anek Latin, Newsreader and JetBrains Mono (woff2) with their OFL license texts
 │   └── images/                logo, banner, architecture diagram, screenshots, og/ share cards
 │
 ├── sessions/
 │   └── NN-topic/              index.html (the page) and session.js (the demos), ten so far
 │
 ├── tools/
-│   ├── check_sessions.js      Demo data checks
+│   ├── check_sessions.js      Demo data and page checks
 │   └── build_seo.py           Generates the metadata files below
 │
 └── sitemap.xml, feed.xml, robots.txt, manifest.webmanifest, llms.txt, llms-full.txt

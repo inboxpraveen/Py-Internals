@@ -25,7 +25,8 @@
 
 ```
 Py-Internals/
-├── index.html                  ← Course homepage
+├── index.html                  ← Course homepage, with a small working lab
+├── glossary.html, 404.html     ← Term list, not-found page
 ├── LICENSE, LICENSE-CONTENT.txt, NOTICE  ← Apache-2.0 for code, CC BY-SA 4.0 for content
 ├── README.md
 ├── IMPLEMENTATION_GUIDE.md     ← This file
@@ -42,14 +43,17 @@ Py-Internals/
 │   │   ├── components.css      ← Buttons, badges, callouts, type chips, controls
 │   │   ├── memory-viz.css      ← Memory visualiser: stack, heap, objects
 │   │   ├── animations.css      ← Keyframes and animation utilities
-│   │   └── session.css         ← Shared session-page layout (overview, lab, tables)
+│   │   ├── session.css         ← Shared session-page layout (overview, lab, tables)
+│   │   └── pages.css           ← Homepage, glossary and 404 only
 │   │
-│   ├── fonts/                  ← Lora, DM Sans, JetBrains Mono (woff2) and their OFL texts
+│   ├── fonts/                  ← Anek Latin, Newsreader, JetBrains Mono (woff2) and their OFL texts
 │   └── js/
 │       ├── core.js             ← App init, sidebar, progress, quizzes, PJ.Session.mount
 │       ├── animator.js         ← Step engine (autoplay, pause, step, speed)
 │       ├── memory-viz.js       ← Renders memory snapshots to DOM
-│       └── syntax.js           ← Python syntax highlighter + line tools
+│       ├── syntax.js           ← Python syntax highlighter + line tools
+│       ├── theme.js            ← Day and night: runs before the first paint, owns the switch
+│       └── home.js             ← The five-line lab on the homepage
 │
 └── sessions/
     ├── 01-variables/
@@ -94,29 +98,47 @@ All values are CSS custom properties on `:root`. Use them everywhere, and never 
 
 ```css
 /* Colors */
---clr-bg, --clr-surface, --clr-surface-2, --clr-border
---clr-text, --clr-text-2, --clr-text-3, --clr-text-inv
---clr-accent (teal), --clr-accent-lt, --clr-accent-2 (amber)
+--clr-plate (the yellow), --clr-bg, --clr-surface, --clr-surface-2, --clr-border
+--clr-text, --clr-text-2, --clr-text-3
+--clr-accent (ink), --clr-on-accent, --clr-accent-lt (the marker pen)
+--clr-accent-2 (amber: a warning or a wrong answer), --clr-accent-2lt
+--clr-spot (red, decoration only, never inside the lab)
 
 /* Python type colors */
 --clr-type-int, --clr-type-float, --clr-type-str
 --clr-type-bool, --clr-type-none, --clr-type-list, --clr-type-function, etc.
 
 /* Memory viz colors */
---clr-mem-stack, --clr-mem-heap, --clr-mem-ref, --clr-mem-new
+--clr-mem-stack, --clr-mem-heap, --clr-mem-ref
+--clr-mutable, --clr-freed
+
+/* The code panel */
+--clr-code-bg, --clr-code-fg, --clr-code-lit (current line), etc.
 
 /* Typography */
---font-display (Lora), --font-body (DM Sans), --font-mono (JetBrains Mono)
+--font-display, --font-body (Anek Latin), --font-read (Newsreader, for prose)
+--font-mono (JetBrains Mono)
 --fs-xs through --fs-3xl   (font sizes)
 
 /* Spacing */
 --sp-1 (0.25rem) through --sp-20 (5rem)
 
 /* Effects */
---shadow-xs through --shadow-xl
---radius-sm through --radius-full
---ease-out, --ease-spring, --dur-fast, --dur-base, --dur-slow, --dur-anim
+--radius-sm (2px), --radius-full
+--ease-out, --ease-in, --dur-fast, --dur-base, --dur-slow
 ```
+
+### Day and night
+
+Every colour token is set twice in `base.css`: once on `:root` for the day and
+once under `:root[data-theme="dark"]` for the night. Use a token and both
+versions work. If you add a colour token, add it in both places, and check the
+text on it reaches a contrast of 4.5 to 1 in both.
+
+`theme.js` sets `data-theme` before the first paint. It follows the system
+setting until the reader uses the switch in the top bar, then remembers the
+choice in `localStorage` as `pk-theme`. The portfolio on the same address uses
+the same key, so one choice covers both. Printing always uses the day colours.
 
 ### Session-specific CSS
 
@@ -136,8 +158,9 @@ If your session needs a style that does not exist yet:
 3. Give it a name that describes the idea, not the session (`.lookup-path`, not
    `.session04-lookup`), because the next session will want it too.
 
-The one exception is `index.html` and `glossary.html`, which are standalone
-pages outside the session shell and keep their own page-level `<style>`.
+`index.html`, `glossary.html` and `404.html` are outside the session shell and
+load `pages.css` for the parts only they use. No page has a `<style>` block or a
+`style=""` attribute: the content security policy in each head blocks both.
 
 ### Where the shared session styles live
 
@@ -186,7 +209,7 @@ from position. Recognised values render as `.mem-frame--<state>` in
 
 | `state` | Renders as | Use it for |
 |---------|-----------|------------|
-| `running` | solid border, teal ring, teal badge | the thread that currently holds the GIL |
+| `running` | solid border, ink ring, yellow badge | the thread that currently holds the GIL |
 | `waiting` | dashed border, dimmed, grey badge | a live frame that is ready but not chosen |
 | `blocked` | dashed border, dimmed, amber badge | parked on a lock, a join, or I/O |
 | `runtime` | grey panel, uppercase header | the interpreter itself, not a call frame |
@@ -216,9 +239,9 @@ Reordering frames to put the running one last would work, but the reader then
 has to re-find each thread on every step, which defeats the point.
 
 **A `coroutine` type** was added the same way `generator` was in Session 05:
-a token in `base.css`, a chip in `components.css`, an entry in
-`PJ.Core.getTypeColor`, and entries in `_renderValueHTML`, `pairTypes` and
-`_defaultDictLabel` in `memory-viz.js`. Adding a type means all five places;
+a token in `base.css` (day and night), a chip in `components.css`, a
+`.val--TYPE` colour in `memory-viz.css`, and entries in `_renderValueHTML`,
+`pairTypes` and `_defaultDictLabel` in `memory-viz.js`. Adding a type means all five places;
 miss `pairTypes` and the object's `pairs` render nothing, with no error to tell you.
 
 `Thread`, `Lock`, `Process` and `Task` deliberately did **not** get their own
@@ -458,22 +481,31 @@ new session gets them without doing anything.
 
 ### Loading order (always this exact order)
 
+In the `<head>`, straight after the stylesheets:
+
 ```html
-<script src="../../assets/js/core.js"></script>
-<script src="../../assets/js/syntax.js"></script>
-<script src="../../assets/js/memory-viz.js"></script>
-<script src="../../assets/js/animator.js"></script>
-<script src="session.js"></script>        <!-- your session logic last -->
+<script defer src="../../assets/js/core.js"></script>
+<script defer src="../../assets/js/syntax.js"></script>
+<script defer src="../../assets/js/memory-viz.js"></script>
+<script defer src="../../assets/js/animator.js"></script>
+<script defer src="session.js"></script>        <!-- your session logic after the engine -->
+<script src="../../assets/js/theme.js"></script> <!-- last, and never deferred -->
 ```
 
+`defer` lets the browser fetch everything at once and run it in this order when
+the page has been read. `theme.js` is the exception: it has to set the colours
+before anything is painted, so it runs straight away. It goes last because a
+script that blocks also holds up every file listed after it.
+
+Each page also carries a content security policy in a `<meta>` tag near the top.
+It allows files from this site and nothing else, so an inline script, an inline
+`style` or a file from another host is blocked. Copy the tag as it is.
+
 ### `PJ.Core`
-- **`PJ.Core.sleep(ms)`**: Returns a Promise that resolves after `ms` milliseconds
 - **`PJ.Core.debounce(fn, delay)`**: Returns a debounced function
-- **`PJ.Core.formatPyValue(val, type)`**: Formats a value with Python repr (adds quotes for strings, etc.)
-- **`PJ.Core.getTypeColor(type)`**: Returns the CSS variable for a type's color
 - **`PJ.Core.markSessionComplete(id)`**: Saves completion to localStorage
-- **`PJ.Core.scrollToSection(selector)`**: Smooth-scroll helper for sidebar anchors
-- **`PJ.Session.mount({ sessionId, demos, defaultDemo, defaultSpeed })`**: Preferred session bootstrap (wires the lab and the keyboard; the quiz handles completion)
+- **`PJ.Core.markScrollable(el, label)`**: Makes a box that scrolls reachable with Tab, and only while it scrolls
+- **`PJ.Session.mount({ sessionId, demos, defaultDemo, defaultSpeed, keys })`**: Wires the lab and the keyboard; the quiz handles completion. `keys` is `'visible'` by default (the arrows work while the lab is on screen). The homepage passes `'focus'`, so its small lab only takes keys while it has focus
 
 Keyboard playback (once an animator is mounted): `→` next, `←` previous, `Space` play/pause, `R` reset.
 
@@ -482,14 +514,12 @@ Quizzes are plain HTML. Add `<section class="quiz" data-session="NN-topic">` wit
 ### `PJ.Syntax`
 - **`PJ.Syntax.render(source, container, opts)`**: Highlights Python source and renders numbered lines into `container`
 - **`PJ.Syntax.highlightLines(container, lines)`**: Highlights specific lines (1-indexed) and clears others
-- **`PJ.Syntax.markExecuted(container, lines)`**: Adds a faded "already executed" style
 
 ### `PJ.MemoryViz`
 ```js
 const viz = new PJ.MemoryViz('container-id');
 viz.render(snapshot);   // snapshot format below
 viz.reveal();           // scroll the panel to what this step changed
-viz.clear();
 ```
 
 `PJ.Session.mount` calls `reveal()` after every `render()`, so a session never
@@ -551,7 +581,6 @@ Session 02 for call stacks; Session 03 for containers and references. In your
 copy, replace:
 - `<title>`: update session name
 - `<meta name="description">`: describe the session
-- `.session-hero__eyebrow`: e.g., "Foundations · Session 02"
 - `.session-hero__title`: your title
 - `.session-hero__subtitle`: one-paragraph intro
 - `.session-meta` items: time estimate, demo count, difficulty
@@ -618,9 +647,9 @@ reports the wrong numbers without any error.
 
 ### Step 6: Add to `index.html` (homepage)
 
-Add a new session card in the homepage sessions grid.
-Use `<a href="sessions/NN-topic/" class="session-card ...">` once the session is ready.
-Leave future sessions as `<div class="session-card locked">`.
+Add a row to the session list on the homepage by copying the last one and
+changing the number, the title, the line under it and the link. Only list a
+session that is live.
 
 ### Step 7: Register it in `tools/build_seo.py` and run the script
 
@@ -1004,11 +1033,9 @@ Use `type: 'function'` in memory snapshots for objects created by `def`. The sha
 ### Callout Boxes
 
 ```html
-<div class="callout callout--info">    <!-- blue/teal -->
-<div class="callout callout--warn">    <!-- amber -->
-<div class="callout callout--success"> <!-- green -->
-<div class="callout callout--insight"> <!-- purple -->
-  <div class="callout__icon">💡</div>
+<!-- also: callout--warn (amber), callout--success, callout--insight -->
+<div class="callout callout--info">
+  <div class="callout__icon">Tip</div>   <!-- one short word -->
   <div>
     <div class="callout__title">Title here</div>
     <div class="callout__body">Body text here.</div>
@@ -1021,12 +1048,7 @@ Use `type: 'function'` in memory snapshots for objects created by `def`. The sha
 ```html
 <div class="code-block">
   <div class="code-block__header">
-    <div class="code-block__dots">
-      <div class="code-block__dot"></div>
-      <div class="code-block__dot"></div>
-      <div class="code-block__dot"></div>
-    </div>
-    <span class="code-block__lang">python</span>
+    <span class="code-block__lang">Python</span>
   </div>
   <div class="code-block__body">
     <!-- Use syntax token classes: tok-kw, tok-fn, tok-str, tok-num, tok-cmt, tok-op, tok-bool -->
@@ -1109,17 +1131,6 @@ Use this for concepts where a static diagram helps learners pause after the anim
 
 These classes live in `session.css` and are available to every session.
 
-### Entrance Animations
-
-Add these classes to any element for entrance animations:
-```html
-<div class="animate-fade-up">Fades in from below</div>
-<div class="animate-fade-up delay-1">...with 80ms delay</div>
-<div class="animate-fade-up delay-2">...with 160ms delay</div>
-<div class="animate-scale-in">Scales in</div>
-```
-Delays: `delay-1` = 80ms, `delay-2` = 160ms, `delay-3` = 240ms, `delay-4` = 320ms, `delay-5` = 400ms.
-
 ---
 
 ## 8. Design Principles & Dos / Don'ts
@@ -1147,7 +1158,7 @@ Delays: `delay-1` = 80ms, `delay-2` = 160ms, `delay-3` = 240ms, `delay-4` = 320m
 
 ### DON'T
 
-- ❌ Add a `<style>` block to a session page, or an `onclick` attribute anywhere
+- ❌ Add a `<style>` block, a `style` attribute or an `onclick` attribute anywhere. The content security policy blocks all three
 - ❌ Re-implement anything `PJ.Core.init()` or `PJ.Session.mount()` already does
 - ❌ State a Python fact you have not run, especially about refcounts, identity or freeing
 - ❌ Draw a cached small int (-5 to 256) or a short string as garbage collected. They are immortal, so draw their `refcount` as `'∞'`, never as a number that ticks up and down
@@ -1159,7 +1170,7 @@ Delays: `delay-1` = 80ms, `delay-2` = 160ms, `delay-3` = 240ms, `delay-4` = 320m
 - ❌ Explain Python behaviour through C/Cython implementation details in learner-facing copy; keep the model Python-level unless low-level details are essential
 - ❌ Claim the visualiser's nested-reference labels are literal CPython storage; they are teaching labels for Python-level references
 - ❌ Reorder frames between steps to show which one is running. Set `state: 'running'` instead, or the reader loses track of which thread is which
-- ❌ Add a new `type` without updating all five places (`base.css` token, `components.css` chip, `getTypeColor`, `_renderValueHTML`, `pairTypes`). A missing `pairTypes` entry drops the object's `pairs` with no error
+- ❌ Add a new `type` without updating all five places (`base.css` token, `components.css` chip, `memory-viz.css` value colour, `_renderValueHTML`, `pairTypes`). A missing `pairTypes` entry drops the object's `pairs` with no error
 - ❌ Name heap objects generically (e.g. `obj1`). Use meaningful names like `iCount` for an int named `count`
 - ❌ Forget to update the sidebar active state in each session
 - ❌ Add session-global styles that leak into the common CSS files
@@ -1180,11 +1191,12 @@ Before shipping a session, verify:
 - [ ] Sidebar toggle opens **and** closes, and tapping a section link dismisses it
 - [ ] Narrative text has appropriate padding on mobile (`var(--sp-5)`)
 - [ ] Type explorer grid wraps gracefully at small sizes
-- [ ] Comparison tables scroll horizontally (wrap in `<div style="overflow-x:auto">`)
+- [ ] Comparison tables scroll horizontally (wrap in `<div class="scroll-x">`)
 - [ ] Check the awkward middle too: **860 to 1024px**, where the sidebar is still
       pinned but the stage has just gone single-column
 - [ ] Prose never says "on the right" or "on the left" about the panels. Below
       1024px they stack vertically
+- [ ] Read the page once in the day colours and once at night
 - [ ] Tab through the whole lab: every control has a visible focus ring, and
       `Space` on a quiz option answers it rather than starting playback
 - [ ] If any frame sets `state`, step every demo and confirm exactly one frame
