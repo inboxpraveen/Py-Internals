@@ -107,7 +107,7 @@
   background: var(--clr-border);
   color: var(--clr-text);
 }
-.step-btn:disabled { opacity: 0.4; pointer-events: none; }
+[data-action][aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
 
 .speed-control {
   display: flex;

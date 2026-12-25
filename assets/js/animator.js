@@ -87,6 +87,9 @@ PJ.Animator = class {
       key:   (e) => this._handleKey(e),
       // A hidden tab would play on and leave the reader several steps ahead.
       hide:  () => { if (document.hidden) this.pause(); },
+      // Safari does not focus a button when it is clicked, and with keys: 'focus'
+      // that would leave the arrows dead.
+      click: (e) => { if (this.keys === 'focus') e.target.closest('button')?.focus({ preventScroll: true }); },
     };
 
     this._els.playBtn?.addEventListener('click',  this._handlers.play);
@@ -94,6 +97,7 @@ PJ.Animator = class {
     this._els.nextBtn?.addEventListener('click',  this._handlers.next);
     this._els.resetBtn?.addEventListener('click', this._handlers.reset);
     this._els.speedSel?.addEventListener('change', this._handlers.speed);
+    root.addEventListener('click', this._handlers.click);
     document.addEventListener('keydown', this._handlers.key);
     document.addEventListener('visibilitychange', this._handlers.hide);
 
@@ -216,6 +220,7 @@ PJ.Animator = class {
       this._els.nextBtn?.removeEventListener('click',  this._handlers.next);
       this._els.resetBtn?.removeEventListener('click', this._handlers.reset);
       this._els.speedSel?.removeEventListener('change', this._handlers.speed);
+      this._container.removeEventListener('click', this._handlers.click);
       document.removeEventListener('keydown', this._handlers.key);
       document.removeEventListener('visibilitychange', this._handlers.hide);
       this._handlers = null;
@@ -283,8 +288,10 @@ PJ.Animator = class {
     const atStart = this._currentIndex <= 0;
     const atEnd   = this._currentIndex >= this.steps.length - 1;
 
-    if (this._els.prevBtn) this._els.prevBtn.disabled = atStart;
-    if (this._els.nextBtn) this._els.nextBtn.disabled = atEnd;
+    // aria-disabled, not disabled, so a keyboard user who presses Next to the
+    // end keeps their place. Both buttons do nothing at their end of the demo.
+    this._els.prevBtn?.setAttribute('aria-disabled', atStart);
+    this._els.nextBtn?.setAttribute('aria-disabled', atEnd);
   }
 
   _updateCounter() {
