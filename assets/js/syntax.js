@@ -85,12 +85,10 @@ PJ.Syntax = (function () {
    * @param {Element} container     - DOM element to render into
    * @param {Object}  [opts]
    * @param {number}  [opts.startLine=1]
-   * @param {Array}   [opts.executedLines]  - Lines already executed
    */
   function render(source, container, opts = {}) {
     const lines      = source.split('\n');
     const startLine  = opts.startLine || 1;
-    const executed   = new Set(opts.executedLines || []);
 
     container.innerHTML = '';
 
@@ -100,18 +98,8 @@ PJ.Syntax = (function () {
       lineEl.className = 'code-line';
       lineEl.dataset.line = lineNum;
 
-      if (executed.has(lineNum)) lineEl.classList.add('executed');
-
       const numEl = document.createElement('span');
-      numEl.style.cssText = `
-        display:inline-block;
-        width:2.5em;
-        text-align:right;
-        margin-right:1em;
-        color:rgba(255,255,255,0.42);
-        user-select:none;
-        font-size:.9em;
-      `;
+      numEl.className = 'code-line__num';
       numEl.textContent = lineNum;
 
       const codeEl = document.createElement('span');
@@ -164,16 +152,5 @@ PJ.Syntax = (function () {
     }
   }
 
-  /**
-   * Mark lines as executed (greyed out highlight)
-   */
-  function markExecuted(container, lines) {
-    const target = Array.isArray(lines) ? lines : [lines];
-    target.forEach(lineNum => {
-      const el = container.querySelector(`[data-line="${lineNum}"]`);
-      if (el) el.classList.add('executed');
-    });
-  }
-
-  return { highlight, render, highlightLines, markExecuted };
+  return { highlight, render, highlightLines };
 })();
