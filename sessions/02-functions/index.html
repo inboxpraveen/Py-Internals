@@ -40,7 +40,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Python Functions, Scope and the Call Stack on Py Internals" />
   <meta property="article:published_time" content="2026-05-05" />
-  <meta property="article:modified_time" content="2026-12-25" />
+  <meta property="article:modified_time" content="2026-12-26" />
   <meta property="article:section" content="Foundations" />
   <meta property="article:author" content="https://github.com/inboxpraveen" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -84,7 +84,7 @@
         ]
       },
       "datePublished": "2026-05-05",
-      "dateModified": "2026-12-25",
+      "dateModified": "2026-12-26",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "license": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -406,8 +406,7 @@
           <div class="code-block__header">
             <span class="code-block__lang">Python</span>
           </div>
-          <div class="code-block__body">
-<span class="tok-var">TAX</span> <span class="tok-op">=</span> <span class="tok-num">0.2</span>                  <span class="tok-cmt"># G: global</span>
+          <div class="code-block__body"><span class="tok-var">TAX</span> <span class="tok-op">=</span> <span class="tok-num">0.2</span>                  <span class="tok-cmt"># G: global</span>
 
 <span class="tok-kw">def</span> <span class="tok-fn">outer</span>():
     <span class="tok-var">rate</span> <span class="tok-op">=</span> <span class="tok-num">0.1</span>             <span class="tok-cmt"># E: enclosing, as seen from inner</span>
@@ -415,8 +414,7 @@
     <span class="tok-kw">def</span> <span class="tok-fn">inner</span>():
         <span class="tok-var">total</span> <span class="tok-op">=</span> <span class="tok-num">100</span>        <span class="tok-cmt"># L: local to inner</span>
         <span class="tok-kw">return</span> <span class="tok-fn">len</span>(<span class="tok-fn">str</span>(<span class="tok-var">total</span>)) <span class="tok-op">*</span> <span class="tok-var">rate</span> <span class="tok-op">*</span> <span class="tok-var">TAX</span>
-    <span class="tok-kw">return</span> <span class="tok-var">inner</span>
-          </div>
+    <span class="tok-kw">return</span> <span class="tok-var">inner</span></div>
         </div>
 
         <div class="lookup-path" aria-label="How Python resolves the name len inside inner">
@@ -501,10 +499,8 @@
           <div class="code-block__header">
             <span class="code-block__lang">Python</span>
           </div>
-          <div class="code-block__body">
-<span class="tok-kw">def</span> <span class="tok-fn">order</span>(<span class="tok-var">item</span>, <span class="tok-var">qty</span><span class="tok-op">=</span><span class="tok-num">1</span>, <span class="tok-op">*</span><span class="tok-var">extras</span>, <span class="tok-var">note</span><span class="tok-op">=</span><span class="tok-bool">None</span>, <span class="tok-op">**</span><span class="tok-var">tags</span>):
-    ...
-          </div>
+          <div class="code-block__body"><span class="tok-kw">def</span> <span class="tok-fn">order</span>(<span class="tok-var">item</span>, <span class="tok-var">qty</span><span class="tok-op">=</span><span class="tok-num">1</span>, <span class="tok-op">*</span><span class="tok-var">extras</span>, <span class="tok-var">note</span><span class="tok-op">=</span><span class="tok-bool">None</span>, <span class="tok-op">**</span><span class="tok-var">tags</span>):
+    ...</div>
         </div>
 
         <div class="scroll-x">
