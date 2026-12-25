@@ -507,16 +507,6 @@
     pointer-events: all;
   }
 
-  .stage {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
-  }
-
-  .stage__code-panel {
-    border-right: none;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-  }
-
   .session-hero { padding: var(--sp-6) var(--sp-5); }
   .session-hero__title { font-size: var(--fs-2xl); }
   .narrative { padding: var(--sp-8) var(--sp-5); }

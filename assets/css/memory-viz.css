@@ -394,16 +394,24 @@
   .mem-obj__header { flex-wrap: wrap; row-gap: var(--sp-1); }
 }
 
-/* ── Two-panel memory layout ──────────────────────────────── */
-.mem-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-4);
-  align-items: start;
-}
+/* ── Stack beside heap ────────────────────────────────────── */
+/* A panel wide enough for both puts names on the left and objects on the
+   right, the way the drawings in the lessons do, so far less has to scroll. */
+.mem-panel-body { container-type: inline-size; }
 
-@media (max-width: 480px) {
-  .mem-two-col { grid-template-columns: 1fr; }
+@container (min-width: 600px) {
+  .mem-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    gap: var(--sp-5);
+    align-items: start;
+  }
+  .mem-stack { margin-bottom: 0; }
+  .mem-heap { margin-top: 0; }
+  .mem-canvas > :only-child { grid-column: 1 / -1; }
+  .mem-var { flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); }
+  .mem-var__name { min-width: 3.25rem; }
+  .mem-obj__header { flex-wrap: wrap; row-gap: var(--sp-1); }
 }
 
 /* ── Interned Object Badge ────────────────────────────────── */

@@ -5,6 +5,7 @@
    ============================================================ */
 
 .code-panel-body {
+  background: var(--clr-code-bg);
   padding: var(--sp-4);
   overflow: auto;
   flex: 1;
@@ -328,6 +329,39 @@
     padding: var(--sp-5);
   }
 }
+
+/* On a wide screen the two panels keep one height for the whole demo: what is
+   left of the window after the topbar and the caption. They used to grow with
+   each snapshot, up to 1,500px, so the Next button moved under the pointer and
+   the change it made was often off the screen. Tall snapshots scroll inside
+   the memory panel, and MemoryViz.reveal() brings the change into view. */
+@media (min-width: 1025px) {
+  .stage {
+    --lab-h: clamp(420px, calc(100vh - 56px - 168px), 720px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: var(--lab-h) auto;
+  }
+}
+
+.stage__memory-panel { position: relative; }
+
+/* Shown by memory-viz.js while part of the snapshot is below the fold. */
+.mem-more {
+  position: absolute;
+  right: var(--sp-4);
+  bottom: var(--sp-3);
+  z-index: 2;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--clr-text-3);
+  border-radius: var(--radius-sm);
+  background: var(--clr-surface);
+  color: var(--clr-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.mem-more[hidden] { display: none; }
+.mem-more:hover { border-color: var(--clr-accent); color: var(--clr-accent); }
 
 .step-track {
   padding: var(--sp-3) var(--sp-5) var(--sp-4);
@@ -699,38 +733,46 @@
 
 /* The sidebar keeps 240px until 768px, so a two-column stage above 860px was
    splitting an already-narrow content area into two ~330px panels and wrapping
-   code mid-expression. Stack until there is genuinely room for both. */
+   code mid-expression. Stack until there is genuinely room for both.
+
+   Stacked, the lab reads code, what the step did, memory, and the controls sit
+   on the bottom edge of the screen for as long as the lab is on it. Next stays
+   under the thumb whichever part you are looking at. The code panel's box
+   steps aside (display: contents) so its controls can travel the whole stage;
+   the stage is a flex column because a grid item only sticks inside its row. */
 @media (max-width: 1024px) {
-  /* Single column: each panel sizes to its own content, with a floor so short
-     snapshots still feel like a panel and a ceiling so tall ones scroll
-     internally instead of pushing the page. */
   .stage {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto;
+    display: flex;
+    flex-direction: column;
   }
 
-  .stage__code-panel {
-    min-height: 320px;
-    max-height: 70vh;
-  }
+  .stage__code-panel { display: contents; }
+  .code-panel-body { flex: none; max-height: 42vh; }
+  .stage > .explanation-strip { order: 1; border-bottom: 1px solid var(--clr-border); }
+  .stage__memory-panel { order: 2; min-height: 300px; max-height: 75vh; }
+  .step-track { order: 3; border-top: 1px solid var(--clr-border); }
 
-  .stage__memory-panel {
-    min-height: 360px;
-    max-height: 75vh;
+  .playback-controls {
+    order: 4;
+    position: sticky;
+    bottom: 0;
+    z-index: 80;
+    padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom, 0px));
   }
+}
 
-  .stage__code-panel {
-    border-right: none;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-  }
+/* One row of controls on a phone: the words go, the labels stay for screen readers. */
+@media (max-width: 520px) {
+  .playback-controls { flex-wrap: nowrap; }
+  .playback-controls [data-action="reset"] { width: 44px; min-height: 44px; padding: 0; font-size: 0; }
+  .playback-controls [data-action="reset"] svg { width: 16px; height: 16px; }
+  .playback-controls__right { gap: var(--sp-2); }
+  .speed-control label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .speed-select { min-height: 44px; }
+}
 
-  /* code, then what the step did, then memory */
-  .stage > .explanation-strip {
-    order: 1;
-    border-bottom: 1px solid var(--clr-border);
-  }
-
-  .stage__memory-panel { order: 2; }
+@media (max-width: 360px) {
+  .step-counter { display: none; }
 }
 
 @media (max-width: 768px) {

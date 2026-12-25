@@ -54,7 +54,6 @@ PJ.MemoryViz = class {
 
   constructor(containerId) {
     this._container = document.getElementById(containerId);
-    this._prevSnapshot = null;
     this._lit = null;
 
     if (!this._container) {
@@ -76,6 +75,7 @@ PJ.MemoryViz = class {
       const obj = this._objectFor(ref.dataset.ref);
       if (obj) this._scrollIntoPanel(obj);
     });
+    this._initMore();
   }
 
   // ── Main Render ───────────────────────────────────────────
@@ -102,8 +102,37 @@ PJ.MemoryViz = class {
     }
 
     this._container.appendChild(wrap);
-    this._prevSnapshot = snapshot;
     this._lit = null;
+    this._updateMore();
+  }
+
+  // ── More below ────────────────────────────────────────────
+  /** A button in the corner of the panel, shown while objects are out of sight below. */
+  _initMore() {
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'mem-more';
+    more.textContent = 'More below';
+    more.hidden = true;
+    // Keyboard readers scroll the panel itself, so this is one tab stop fewer.
+    more.tabIndex = -1;
+    more.addEventListener('click', () => {
+      const box = this._container;
+      box.scrollBy({ top: box.clientHeight * 0.8, behavior: PJ.Core.calmMotion() ? 'auto' : 'smooth' });
+    });
+    this._container.after(more);
+    this._more = more;
+    this._container.addEventListener('scroll', () => this._updateMore(), { passive: true });
+    window.addEventListener('resize', PJ.Core.debounce(() => this._updateMore(), 150));
+  }
+
+  _updateMore() {
+    if (this._moreFrame) return;
+    this._moreFrame = requestAnimationFrame(() => {
+      this._moreFrame = 0;
+      const box = this._container;
+      this._more.hidden = box.scrollHeight - box.clientHeight - box.scrollTop < 24;
+    });
   }
 
   // ── Follow the change ─────────────────────────────────────
@@ -142,8 +171,7 @@ PJ.MemoryViz = class {
       delta = Math.min(r.bottom - view.bottom + pad, r.top - view.top - pad);
     }
     if (Math.abs(delta) < 2) return;
-    const calm = PJ.Syntax && PJ.Syntax.calmMotion && PJ.Syntax.calmMotion();
-    box.scrollTo({ top: box.scrollTop + delta, behavior: calm ? 'auto' : 'smooth' });
+    box.scrollTo({ top: box.scrollTop + delta, behavior: PJ.Core.calmMotion() ? 'auto' : 'smooth' });
   }
 
   /**
@@ -520,9 +548,7 @@ PJ.MemoryViz = class {
   _makeMutabilityBadge(mutable) {
     const el = document.createElement('span');
     el.className = `mutability-badge mutability-badge--${mutable ? 'mutable' : 'immutable'}`;
-    el.innerHTML = mutable
-      ? `<svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><path d="M1 4h6M4 1v6" stroke-linecap="round"/></svg> mutable`
-      : `<svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor"><path d="M2 2a2 2 0 004 0" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="1" y="3" width="6" height="4" rx="1"/></svg> immutable`;
+    el.textContent = mutable ? 'mutable' : 'immutable';
     return el;
   }
 
