@@ -46,17 +46,14 @@ PJ.Core = (function () {
 
   function init() {
     _initSidebar();
-    _initTabs();
     _markCurrentSession();
-    _animateHeroEntrance();
     _rememberVisit();
     _initHome();
     _watchProgress();
     _initQuizzes();
-    _initReadProgress();
-    _initSidebarSpy();
+    _initScrollTracking();
+    _initScrollers();
     _paintSessionChrome();
-    window.scrollToSection = scrollToSection;
   }
 
   function liveSessions() {
@@ -141,26 +138,6 @@ PJ.Core = (function () {
     document.body.style.overflow = '';
   }
 
-  function _initTabs() {
-    document.querySelectorAll('.tabs').forEach((tabContainer) => {
-      const tabs = tabContainer.querySelectorAll('.tab');
-      const panel = tabContainer.closest('.tab-group') || tabContainer.parentElement;
-
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const target = tab.dataset.tab;
-          tabContainer.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-          tab.classList.add('active');
-          panel.querySelectorAll('.tab-content').forEach((c) => c.classList.remove('active'));
-          const targetContent = panel.querySelector(`[data-tab-content="${target}"]`);
-          if (targetContent) {
-            targetContent.classList.add('active', 'animate-fade-in');
-          }
-        });
-      });
-    });
-  }
-
   function _markCurrentSession() {
     const path = window.location.pathname;
     document.querySelectorAll('.sidebar__item[href]').forEach((link) => {
@@ -168,14 +145,6 @@ PJ.Core = (function () {
       if (href && href !== '#' && path.includes(href.replace(/^\.\.\//, ''))) {
         link.classList.add('active');
       }
-    });
-  }
-
-  function _animateHeroEntrance() {
-    const elements = document.querySelectorAll('.session-hero > *');
-    elements.forEach((el, i) => {
-      el.style.opacity = '0';
-      el.style.animation = `fadeInUp 0.6s cubic-bezier(0.22,1,0.36,1) ${80 + i * 80}ms both`;
     });
   }
 
@@ -254,10 +223,8 @@ PJ.Core = (function () {
       }
     }
 
-    const chip = document.getElementById('homeProgressChip');
-    if (chip) {
-      chip.textContent = done === 0 ? `${live.length} live sessions` : `${done} of ${live.length} sessions complete`;
-    }
+    const progress = document.getElementById('homeProgress');
+    if (progress) progress.textContent = done ? `You have finished ${done} of ${live.length}.` : '';
 
     document.querySelectorAll('[data-session] .session-card__status').forEach((badge) => {
       const id = badge.closest('[data-session]').dataset.session;
@@ -433,37 +400,52 @@ PJ.Core = (function () {
     });
   }
 
-  function _initReadProgress() {
+  /**
+   * The reading bar and the sidebar highlight share one passive listener and at
+   * most one update per frame. Page and heading positions are measured when the
+   * layout changes, not on every scroll event, so scrolling never forces a layout.
+   */
+  function _initScrollTracking() {
     const bar = document.getElementById('readProgress');
-    if (!bar) return;
-    const updateBar = () => {
-      const scrolled = window.scrollY;
-      const total = document.body.scrollHeight - window.innerHeight;
-      bar.style.width = total > 0 ? `${(scrolled / total) * 100}%` : '0%';
-    };
-    window.addEventListener('scroll', updateBar, { passive: true });
-    updateBar();
-  }
-
-  function _initSidebarSpy() {
-    const sidebarAnchors = [...document.querySelectorAll('.sidebar__item[href^="#"]')]
-      .map((link) => ({ link, el: document.getElementById(link.getAttribute('href').slice(1)) }))
+    const links = [...document.querySelectorAll('.sidebar__item[href^="#"]')]
+      .map((link) => ({ link, el: document.getElementById(link.getAttribute('href').slice(1)), top: 0 }))
       .filter((item) => item.el);
+    if (!bar && !links.length) return;
 
-    if (!sidebarAnchors.length) return;
+    let total = 0;
+    let current = null;
+    let queued = false;
 
-    function updateSidebarActive() {
-      const scrollY = window.scrollY + 110;
-      let current = sidebarAnchors[0];
-      for (const item of sidebarAnchors) {
-        if (item.el.offsetTop <= scrollY) current = item;
-      }
-      sidebarAnchors.forEach((item) => item.link.classList.remove('active'));
-      if (current) current.link.classList.add('active');
+    function paint() {
+      queued = false;
+      const y = window.scrollY;
+      if (bar) bar.style.transform = `scaleX(${total > 0 ? Math.min(1, y / total) : 0})`;
+      let now = links[0];
+      for (const item of links) if (item.top <= y + 110) now = item;
+      if (now === current) return;
+      current?.link.classList.remove('active');
+      now?.link.classList.add('active');
+      current = now;
     }
 
-    window.addEventListener('scroll', debounce(updateSidebarActive, 40), { passive: true });
-    updateSidebarActive();
+    function queue() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(paint);
+    }
+
+    function measure() {
+      const y = window.scrollY;
+      total = document.documentElement.scrollHeight - window.innerHeight;
+      links.forEach((item) => { item.top = item.el.getBoundingClientRect().top + y; });
+      queue();
+    }
+
+    links.forEach((item) => item.link.classList.remove('active'));
+    window.addEventListener('scroll', queue, { passive: true });
+    // Fires once at the start, then whenever the page gets taller or shorter:
+    // fonts arriving, a demo step, a quiz answer, a rotated phone.
+    new ResizeObserver(measure).observe(document.body);
   }
 
   function _paintSessionChrome() {
@@ -481,47 +463,36 @@ PJ.Core = (function () {
     // scrolling to the bottom, otherwise the Done badge means nothing.
   }
 
-  function scrollToSection(selector) {
-    const el = typeof selector === 'string' ? document.querySelector(selector) : selector;
-    if (el) el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' });
+  /**
+   * A box that scrolls has to be reachable from the keyboard, and one that does
+   * not should not be an extra stop on the way through the page.
+   */
+  function markScrollable(el, label) {
+    if (!el) return;
+    const scrolls = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    if (scrolls === el.hasAttribute('tabindex')) return;
+    if (scrolls) {
+      el.tabIndex = 0;
+      el.setAttribute('role', 'group');
+      el.setAttribute('aria-label', label);
+    } else {
+      ['tabindex', 'role', 'aria-label'].forEach((name) => el.removeAttribute(name));
+    }
   }
 
-  function formatPyValue(val, type) {
-    if (type === 'str') return `'${val}'`;
-    if (type === 'bool') return val ? 'True' : 'False';
-    if (type === 'none') return 'None';
-    return String(val);
-  }
-
-  function getTypeColor(type) {
-    const map = {
-      int: 'var(--clr-type-int)',
-      float: 'var(--clr-type-float)',
-      str: 'var(--clr-type-str)',
-      bool: 'var(--clr-type-bool)',
-      none: 'var(--clr-type-none)',
-      list: 'var(--clr-type-list)',
-      dict: 'var(--clr-type-dict)',
-      tuple: 'var(--clr-type-tuple)',
-      set: 'var(--clr-type-set)',
-      function: 'var(--clr-type-function)',
-      class: 'var(--clr-type-class)',
-      instance: 'var(--clr-type-instance)',
-      method: 'var(--clr-type-method)',
-      generator: 'var(--clr-type-generator)',
-      iterator: 'var(--clr-type-iterator)',
-      coroutine: 'var(--clr-type-coroutine)',
-    };
-    return map[type] || 'var(--clr-text)';
+  /** The wide tables, drawings and code blocks in the written lesson. */
+  function _initScrollers() {
+    const boxes = document.querySelectorAll('.scroll-x, .code-block__body, .reference-map');
+    if (!boxes.length) return;
+    const watcher = new ResizeObserver((entries) => entries.forEach(({ target }) => {
+      markScrollable(target, target.classList.contains('code-block__body') ? 'Python code' : 'Wide content, scroll sideways');
+    }));
+    boxes.forEach((box) => watcher.observe(box));
   }
 
   /** True when the reader has asked their system for less movement. */
   function calmMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  }
-
-  function sleep(ms) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   function debounce(fn, delay) {
@@ -544,11 +515,8 @@ PJ.Core = (function () {
     glossaryHref,
     homeHref,
     currentSessionId,
-    scrollToSection,
-    formatPyValue,
-    getTypeColor,
     calmMotion,
-    sleep,
+    markScrollable,
     debounce,
     state,
   };
@@ -594,6 +562,7 @@ PJ.Session = {
       codePanel.scrollTop = 0;
       const memPanel = document.getElementById('memPanel');
       if (memPanel) memPanel.scrollTop = 0;
+      requestAnimationFrame(() => PJ.Core.markScrollable(codePanel, 'Python code'));
 
       if (currentAnimator) {
         currentAnimator.pause();
@@ -606,6 +575,7 @@ PJ.Session = {
       currentAnimator = new PJ.Animator({
         steps: demo.steps,
         containerId: 'stage',
+        keys: options.keys,
         defaultSpeed: Number.isFinite(chosenSpeed) ? chosenSpeed : defaultSpeed,
         onStep(step, index) {
           PJ.Syntax.highlightLines(codePanel, step.lines || []);
@@ -621,9 +591,6 @@ PJ.Session = {
           if (numEl) numEl.textContent = index + 1;
           if (titleEl) {
             titleEl.innerHTML = step.title || '';
-            titleEl.classList.remove('explanation-text--animate');
-            void titleEl.offsetWidth;
-            titleEl.classList.add('explanation-text--animate');
           }
           if (descEl) descEl.innerHTML = step.desc || '';
         },
@@ -658,8 +625,6 @@ PJ.Session = {
     const selector = document.querySelector('.demo-selector');
     if (selector) selector.setAttribute('role', 'tablist');
 
-    window.switchDemo = switchDemo;
-    window.scrollToSection = PJ.Core.scrollToSection;
     switchDemo(defaultDemo);
     return { switchDemo };
   },

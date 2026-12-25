@@ -2,69 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Everything a page needs comes from this site. See SECURITY.md. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page not found | Py Internals</title>
   <meta name="description" content="That page isn't here. Pick a session below to keep learning how Python works." />
   <meta name="robots" content="noindex, follow" />
-  <meta name="theme-color" content="#1A6B5C" />
+  <meta name="theme-color" content="#FFE9A3" />
   <link rel="icon" type="image/svg+xml" href="/Py-Internals/assets/images/logo.svg" />
   <link rel="icon" type="image/png" sizes="512x512" href="/Py-Internals/assets/images/icon-512.png" />
   <link rel="stylesheet" href="/Py-Internals/assets/css/base.css" />
   <link rel="stylesheet" href="/Py-Internals/assets/css/layout.css" />
   <link rel="stylesheet" href="/Py-Internals/assets/css/components.css" />
+  <link rel="stylesheet" href="/Py-Internals/assets/css/pages.css" />
   <link rel="stylesheet" href="/Py-Internals/assets/css/animations.css" />
-  <style>
-    .lost {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: var(--sp-16) var(--sp-6) var(--sp-20);
-    }
-    .lost__eyebrow {
-      font-family: var(--font-mono);
-      font-size: var(--fs-sm);
-      color: var(--clr-accent);
-      margin-bottom: var(--sp-3);
-    }
-    .lost h1 {
-      font-size: clamp(2rem, 5vw, 2.75rem);
-      margin-bottom: var(--sp-4);
-    }
-    .lost p {
-      color: var(--clr-text-2);
-      font-size: var(--fs-md);
-      line-height: var(--lh-loose);
-      margin-bottom: var(--sp-6);
-    }
-    .lost ol {
-      display: grid;
-      gap: var(--sp-2);
-      counter-reset: none;
-    }
-    .lost li a {
-      display: flex;
-      align-items: baseline;
-      gap: var(--sp-3);
-      padding: var(--sp-3) var(--sp-4);
-      border: 1px solid var(--clr-border);
-      border-radius: var(--radius-lg);
-      background: var(--clr-surface);
-      color: var(--clr-text);
-      transition: border-color var(--dur-fast) var(--ease-out);
-    }
-    .lost li a:hover { border-color: var(--clr-accent); }
-    .lost li a span {
-      font-family: var(--font-mono);
-      font-size: var(--fs-xs);
-      font-weight: 700;
-      color: var(--clr-accent);
-    }
-    .lost__links {
-      margin-top: var(--sp-8);
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--sp-3);
-    }
-  </style>
+  <script src="/Py-Internals/assets/js/theme.js"></script>
 </head>
 <body>
 
@@ -72,11 +24,15 @@
   <div class="topbar__logo">
     <a href="/Py-Internals/" class="topbar__home" aria-label="Py Internals home">
       <img class="topbar__logo-mark" src="/Py-Internals/assets/images/logo.svg" alt="" width="32" height="32">
-      <span class="topbar__brand">Py<span>Internals</span></span>
+      <span class="topbar__brand">Py Internals</span>
     </a>
   </div>
   <div class="topbar__actions">
     <a href="/Py-Internals/glossary.html" class="btn btn--ghost btn--sm">Glossary</a>
+    <button class="theme-toggle" type="button" aria-label="Night colours" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M15.7 4.3l-1.1 1.1M5.4 14.6l-1.1 1.1"/></svg>
+    </button>
   </div>
 </header>
 

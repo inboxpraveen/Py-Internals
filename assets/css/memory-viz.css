@@ -1,6 +1,6 @@
 /* ============================================================
    PY INTERNALS: MEMORY VISUALIZER CSS
-   Stack frame, heap objects, reference arrows, animations
+   Stack frames, heap objects, references, animations
    ============================================================ */
 
 /* ── Memory Layout ────────────────────────────────────────── */
@@ -12,24 +12,19 @@
 }
 
 /* ── Sections ─────────────────────────────────────────────── */
+/* The two headings carry the colours the key in the panel header explains. */
 .mem-section-label {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--clr-text-3);
   margin-bottom: var(--sp-3);
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
+  padding-bottom: var(--sp-1);
+  border-bottom: 2px solid;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--clr-mem-stack);
 }
 
-.mem-section-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--clr-border);
-}
+.mem-heap .mem-section-label { color: var(--clr-mem-heap); }
 
 /* ── Stack Frame ──────────────────────────────────────────── */
 .mem-stack {
@@ -39,14 +34,13 @@
 .mem-frame {
   background: var(--clr-surface);
   border: 1.5px solid var(--clr-border);
-  border-radius: var(--radius-md);
   overflow: hidden;
   margin-bottom: var(--sp-2);
 }
 
 .mem-frame--active {
-  border-color: rgba(26,107,92,0.35);
-  box-shadow: 0 0 0 3px rgba(26,107,92,0.08);
+  border-color: color-mix(in srgb, var(--clr-accent) 35%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-accent) 8%, transparent);
 }
 
 /* Concurrency frames. A thread can hold a live frame without being the thread
@@ -59,7 +53,6 @@
 
 .mem-frame--waiting,
 .mem-frame--blocked {
-  opacity: 0.72;
   border-style: dashed;
 }
 
@@ -83,19 +76,19 @@
    is being torn down, so it borrows the "about to be freed" palette. */
 .mem-frame--unwinding {
   border-style: dashed;
-  border-color: #F0C5C5;
-  background: #FFF6F6;
+  border-color: var(--clr-freed-line);
+  background: var(--clr-freed-lt);
 }
 
 .mem-frame--unwinding .mem-frame__header {
-  background: #FCE8E8;
-  color: #8A1A1A;
+  background: var(--clr-freed-lt);
+  color: var(--clr-freed);
 }
 
 .mem-frame--unwinding .mem-frame__scope-badge {
-  background: #FCE8E8;
-  color: #8A1A1A;
-  border: 1px solid #F0C5C5;
+  background: var(--clr-freed-lt);
+  color: var(--clr-freed);
+  border: 1px solid var(--clr-freed-line);
 }
 
 /* The interpreter itself. It is not a call frame, so it does not look like one. */
@@ -107,16 +100,12 @@
 
 .mem-frame--runtime .mem-frame__header {
   background: var(--clr-surface);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .mem-frame--runtime .mem-frame__scope-badge {
-  background: #F0EBFC;
-  color: var(--clr-type-float);
-  text-transform: none;
-  letter-spacing: 0;
+  background: color-mix(in srgb, var(--clr-mem-heap) 10%, var(--clr-surface));
+  color: var(--clr-mem-heap);
 }
 
 .mem-frame__header {
@@ -131,9 +120,18 @@
   gap: var(--sp-2);
 }
 
+.mem-frame__header svg { flex-shrink: 0; color: var(--clr-mem-stack); }
+
+.mem-frame__empty {
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-xs);
+  font-style: italic;
+  color: var(--clr-text-3);
+}
+
 .mem-frame__scope-badge {
-  font-size: 10px;
-  background: #EBF4FC;
+  font-size: 11px;
+  background: color-mix(in srgb, var(--clr-type-int) 9%, var(--clr-surface));
   color: var(--clr-type-int);
   padding: 1px 5px;
   border-radius: 3px;
@@ -158,7 +156,7 @@
 }
 
 .mem-var.new-var {
-  animation: varSlideIn 0.4s var(--ease-spring) forwards;
+  animation: varSlideIn 0.4s var(--ease-out) forwards;
 }
 
 .mem-var.deleted {
@@ -170,7 +168,7 @@
 }
 
 @keyframes varFlash {
-  0%   { background: rgba(26,107,92,0.25); }
+  0%   { background: var(--clr-plate); }
   100% { background: var(--clr-accent-lt); }
 }
 
@@ -186,7 +184,7 @@
 
 @keyframes varRebind {
   0%   { background: transparent; }
-  40%  { background: rgba(184,92,26,0.15); }
+  40%  { background: color-mix(in srgb, var(--clr-mem-ref) 15%, transparent); }
   100% { background: transparent; }
 }
 
@@ -209,27 +207,27 @@
   color: var(--clr-mem-ref);
   font-weight: 600;
   padding: 2px 6px;
-  background: rgba(184,92,26,0.08);
+  background: color-mix(in srgb, var(--clr-mem-ref) 8%, transparent);
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(184,92,26,0.2);
+  border: 1px solid color-mix(in srgb, var(--clr-mem-ref) 20%, transparent);
   cursor: pointer;
-  transition: all var(--dur-fast);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
-.mem-var__ref:hover { background: rgba(184,92,26,0.15); }
+.mem-var__ref:hover { background: color-mix(in srgb, var(--clr-mem-ref) 15%, transparent); }
 
 /* Linked pair: an address and the object it points at, lit together while one
    of them is pointed at or tapped (see memory-viz.js). Amber, because amber
    already means "a reference" everywhere on this panel. */
-.mem-var.is-linked { background: rgba(184,92,26,0.07); }
+.mem-var.is-linked { background: color-mix(in srgb, var(--clr-mem-ref) 7%, transparent); }
 
 .mem-var.is-linked .mem-var__ref {
-  background: rgba(184,92,26,0.18);
+  background: color-mix(in srgb, var(--clr-mem-ref) 18%, transparent);
   border-color: var(--clr-mem-ref);
 }
 
 .mem-obj.is-linked {
   border-color: var(--clr-mem-ref);
-  box-shadow: 0 0 0 3px rgba(184,92,26,0.16);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-mem-ref) 16%, transparent);
 }
 
 .mem-var__inline-val {
@@ -247,21 +245,20 @@
 .mem-obj {
   background: var(--clr-surface);
   border: 1.5px solid var(--clr-border);
-  border-radius: var(--radius-md);
   margin-bottom: var(--sp-3);
   overflow: hidden;
-  transition: all var(--dur-base) var(--ease-out);
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
   position: relative;
 }
 
 .mem-obj.new-obj {
-  animation: objAppear 0.5s var(--ease-spring) forwards;
+  animation: objAppear 0.5s var(--ease-out) forwards;
 }
 
 .mem-obj.gc-pending {
-  border-color: #F0C5C5;
-  background: #FFF0F0;
-  animation: gcPulse 1s ease-in-out infinite;
+  border-color: var(--clr-freed-line);
+  background: var(--clr-freed-lt);
+  animation: gcPulse 1s ease-in-out 3;
 }
 
 .mem-obj.mutated {
@@ -274,14 +271,13 @@
 }
 
 @keyframes gcPulse {
-  0%,100% { border-color: #F0C5C5; }
-  50%     { border-color: #E06060; }
+  0%,100% { border-color: var(--clr-freed-line); }
+  50%     { border-color: var(--clr-freed); }
 }
 
 @keyframes objMutate {
-  0%   { box-shadow: none; }
-  40%  { box-shadow: 0 0 0 3px rgba(26,107,92,0.3); }
-  100% { box-shadow: none; }
+  0%, 100% { box-shadow: none; }
+  40%      { box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-mutable) 45%, transparent); }
 }
 
 .mem-obj__header {
@@ -294,14 +290,14 @@
 }
 
 .mem-obj__id {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--clr-text-3);
   font-weight: 600;
   margin-left: auto;
 }
 
 .mem-obj__refcount {
-  font-size: 10px;
+  font-size: 11px;
   background: var(--clr-surface-2);
   border: 1px solid var(--clr-border);
   padding: 1px 5px;
@@ -311,9 +307,9 @@
 }
 
 .mem-obj__refcount.decreasing {
-  color: #8A1A1A;
-  background: #FCE8E8;
-  border-color: #F0C5C5;
+  color: var(--clr-freed);
+  background: var(--clr-freed-lt);
+  border-color: var(--clr-freed-line);
 }
 
 .mem-obj__value {
@@ -325,7 +321,7 @@
 
 /* Mutable indicator */
 .mem-obj.mutable {
-  border-left: 3px solid var(--clr-accent);
+  border-left: 3px solid var(--clr-mutable);
 }
 
 .mem-obj.immutable {
@@ -336,52 +332,21 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   padding: 2px 6px;
-  border-radius: var(--radius-full);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  border-radius: var(--radius-sm);
 }
 
 .mutability-badge--mutable {
-  background: var(--clr-accent-lt);
-  color: var(--clr-accent);
+  background: var(--clr-mutable-lt);
+  color: var(--clr-mutable);
 }
 
 .mutability-badge--immutable {
   background: var(--clr-surface-2);
   color: var(--clr-text-3);
   border: 1px solid var(--clr-border);
-}
-
-/* ── SVG Reference Arrows ─────────────────────────────────── */
-.mem-arrows-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-}
-
-.arrow-ref {
-  stroke: var(--clr-mem-ref);
-  stroke-width: 1.5;
-  fill: none;
-  marker-end: url(#arrowhead);
-  stroke-dasharray: 5;
-  animation: dashAnimate 20s linear infinite;
-}
-
-.arrow-ref.solid {
-  stroke-dasharray: none;
-  animation: none;
-}
-
-@keyframes dashAnimate {
-  to { stroke-dashoffset: -100; }
 }
 
 /* ── Narrow screens ───────────────────────────────────────── */
@@ -402,8 +367,8 @@
 @container (min-width: 600px) {
   .mem-canvas {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    gap: var(--sp-5);
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+    gap: var(--sp-4);
     align-items: start;
   }
   .mem-stack { margin-bottom: 0; }
@@ -411,21 +376,28 @@
   .mem-canvas > :only-child { grid-column: 1 / -1; }
   .mem-var { flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); }
   .mem-var__name { min-width: 3.25rem; }
-  .mem-obj__header { flex-wrap: wrap; row-gap: var(--sp-1); }
+  .mem-obj__header { flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-2); }
 }
 
-/* ── Interned Object Badge ────────────────────────────────── */
-.interned-badge {
-  font-size: 9px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  background: #FFF0E6;
-  color: var(--clr-accent-2);
-  padding: 2px 5px;
+/* ── More below ───────────────────────────────────────────── */
+.mem-shell { position: relative; }
+
+/* Shown by memory-viz.js while part of the snapshot is below the fold. */
+.mem-more {
+  position: absolute;
+  right: var(--sp-4);
+  bottom: var(--sp-3);
+  z-index: 2;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--clr-text-3);
   border-radius: var(--radius-sm);
-  border: 1px solid #F5D5B8;
+  background: var(--clr-surface);
+  color: var(--clr-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
 }
+
+.mem-more:hover { border-color: var(--clr-accent); color: var(--clr-accent); }
 
 /* ── Identity Indicator ───────────────────────────────────── */
 .id-match-highlight {
@@ -464,7 +436,7 @@
 
 .mem-obj__item-cell .item-index {
   color: var(--clr-text-3);
-  font-size: 9px;
+  font-size: 11px;
   flex-shrink: 0;
   overflow-wrap: normal;
 }
@@ -492,8 +464,8 @@
   color: var(--clr-mem-ref);
   font-weight: 600;
   padding: 1px 5px;
-  background: rgba(184,92,26,0.08);
-  border: 1px solid rgba(184,92,26,0.2);
+  background: color-mix(in srgb, var(--clr-mem-ref) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--clr-mem-ref) 20%, transparent);
   border-radius: var(--radius-sm);
   /* A four-frame traceback label is longer than a phone is wide; let it wrap
      and keep the box on every line it lands on. */
@@ -504,10 +476,8 @@
 
 .mem-obj__dict-label {
   padding: var(--sp-1) var(--sp-3) 0;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--clr-text-3);
 }
 
@@ -523,7 +493,7 @@
   align-items: center;
   gap: var(--sp-2);
   padding: var(--sp-1) var(--sp-3);
-  background: rgba(159, 18, 57, 0.05);
+  background: color-mix(in srgb, var(--clr-type-class) 6%, transparent);
   border-bottom: 1px solid var(--clr-border);
   font-size: var(--fs-xs);
 }
@@ -542,7 +512,7 @@
 
 .mem-obj__note {
   padding: var(--sp-2) var(--sp-3);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.45;
   color: var(--clr-text-3);
   border-top: 1px dashed var(--clr-border);

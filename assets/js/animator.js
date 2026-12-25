@@ -30,6 +30,8 @@ PJ.Animator = class {
    * @param {Function} [options.onReset]     - Called when reset
    * @param {string}  [options.containerId]  - ID of wrapper element
    * @param {number}  [options.defaultSpeed] - Default ms between steps (800)
+   * @param {string}  [options.keys]         - 'visible' (default): keys work while the lab is on
+   *                                           screen. 'focus': only once the reader is inside it.
    */
   constructor(options) {
     this.steps         = options.steps || [];
@@ -38,6 +40,7 @@ PJ.Animator = class {
     this.onReset       = options.onReset    || (() => {});
     this.containerId   = options.containerId;
     this.speed         = options.defaultSpeed ?? 800;
+    this.keys          = options.keys || 'visible';
 
     this._currentIndex = -1;
     this._playing      = false;
@@ -228,6 +231,7 @@ PJ.Animator = class {
     const root = this._container;
     if (!root || root === document) return false;
     if (root.contains(document.activeElement)) return true;
+    if (this.keys === 'focus') return false;
     const r = root.getBoundingClientRect();
     return r.bottom > 0 && r.top < window.innerHeight;
   }
@@ -236,9 +240,14 @@ PJ.Animator = class {
     const tag = (e.target && e.target.tagName) || '';
     // BUTTON matters: quiz answers are buttons, and Space is how a keyboard user
     // picks one. Stealing it here made the quiz unanswerable without a mouse.
-    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag)) return;
     if (e.target && e.target.isContentEditable) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // The lab's own buttons keep Space and hand the arrows and R on, so the
+    // keys still work after a click on Next.
+    const ownButton = tag === 'BUTTON' && this._container.contains(e.target);
+    if (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(tag) && !(ownButton && e.key !== ' ')) return;
+    // A panel wide enough to scroll sideways keeps its arrows while focused.
+    if (e.key.startsWith('Arrow') && e.target !== document.body && e.target.scrollWidth > e.target.clientWidth && !ownButton) return;
     if (!this._labHasKeyboard()) return;
 
     if (e.key === 'ArrowRight') {
@@ -283,9 +292,6 @@ PJ.Animator = class {
     const total   = this.steps.length;
     const current = this._currentIndex + 1;
     this._els.counter.textContent = `${current} / ${total}`;
-    this._els.counter.classList.remove('count-change');
-    void this._els.counter.offsetWidth;
-    this._els.counter.classList.add('count-change');
   }
 
   _setPlayIcon(state) {

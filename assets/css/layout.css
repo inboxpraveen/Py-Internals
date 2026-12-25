@@ -1,173 +1,118 @@
 /* ============================================================
    PY INTERNALS: LAYOUT CSS
-   App shell, sidebar navigation, main content regions
+   Topbar, sidebar, page regions, the lab's outer frame, footer
    ============================================================ */
 
 /* ── App Shell ────────────────────────────────────────────── */
 .app-shell {
   display: grid;
-  grid-template-columns: var(--sidebar-w) 1fr;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
   min-height: 100vh;
 }
 
 /* ── Top Bar ──────────────────────────────────────────────── */
 .topbar {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--sp-3) var(--sp-6);
-  background: var(--clr-surface);
-  border-bottom: 1px solid var(--clr-border);
+  gap: var(--sp-4);
+  height: var(--topbar-h);
+  padding: 0 var(--sp-6);
+  background: var(--clr-plate);
+  border-bottom: 1.5px solid var(--clr-text);
   position: sticky;
   top: 0;
   z-index: 100;
-  height: 56px;
 }
 
-.topbar__logo {
+[data-theme="dark"] .topbar { border-bottom-color: var(--clr-border); }
+
+.topbar__logo,
+.topbar__home {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
+  min-width: 0;
 }
+
+.topbar__home { min-height: 44px; }
 
 .topbar__logo-mark {
   width: 32px;
   height: 32px;
-  display: block;
   flex-shrink: 0;
 }
 
 .topbar__brand {
-  font-family: var(--font-display);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--clr-text);
-  letter-spacing: -0.3px;
-}
-
-.topbar__brand span {
-  color: var(--clr-accent);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  /* Anek sits high in its line; this puts it level with the mark. */
+  padding-top: 0.12em;
 }
 
 .topbar__actions {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
   min-width: 0;
 }
 
-.topbar__home {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
-  min-width: 0;
-}
+.topbar .btn--sm { min-height: 44px; }
 
 .session-count {
-  font-size: var(--fs-xs);
-  color: var(--clr-text-3);
-  font-weight: 500;
+  font-size: var(--fs-sm);
+  color: var(--clr-text-2);
   white-space: nowrap;
 }
 
 /* ── Sidebar ──────────────────────────────────────────────── */
 .sidebar {
-  background: var(--clr-surface);
+  background: var(--clr-bg);
   border-right: 1px solid var(--clr-border);
   display: flex;
   flex-direction: column;
   overflow-y: auto;
   position: sticky;
-  top: 56px;
-  height: calc(100vh - 56px);
-}
-
-.sidebar__section {
+  top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
   padding: var(--sp-5) 0;
-  border-bottom: 1px solid var(--clr-border);
 }
 
-.sidebar__section:last-child {
-  border-bottom: none;
+.sidebar__section + .sidebar__section {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--clr-border);
 }
 
 .sidebar__label {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--clr-text-3);
-  padding: 0 var(--sp-5) var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  padding: 0 var(--sp-6) var(--sp-2);
 }
 
 .sidebar__item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-2) var(--sp-5);
+  display: block;
+  padding: 0.4375rem var(--sp-6);
   font-size: var(--fs-sm);
   color: var(--clr-text-2);
-  border-radius: 0;
-  transition: background var(--dur-fast) var(--ease-out),
-              color var(--dur-fast) var(--ease-out);
-  cursor: pointer;
-  position: relative;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 
-.sidebar__item:hover {
-  background: var(--clr-surface-2);
-  color: var(--clr-text);
-}
+.sidebar__item:hover { color: var(--clr-text); background: var(--clr-surface-2); }
 
 .sidebar__item.active {
-  color: var(--clr-accent);
-  font-weight: 500;
+  color: var(--clr-text);
+  font-weight: 600;
   background: var(--clr-accent-lt);
-}
-
-.sidebar__item.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--clr-accent);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-}
-
-.sidebar__item-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  opacity: 0.6;
-}
-
-.sidebar__item.active .sidebar__item-icon { opacity: 1; }
-
-.sidebar__item-badge {
-  margin-left: auto;
-  font-size: 10px;
-  padding: 1px 6px;
-  border-radius: var(--radius-full);
-  background: var(--clr-surface-2);
-  color: var(--clr-text-3);
-  font-weight: 500;
-}
-
-.sidebar__item.active .sidebar__item-badge {
-  background: var(--clr-accent-lt);
-  color: var(--clr-accent);
 }
 
 /* ── Main Content ─────────────────────────────────────────── */
 .main-content {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - 56px);
+  min-height: calc(100vh - var(--topbar-h));
   /* A grid item, so without min-width: 0 its column grows to fit the widest
      thing inside (a long code line, a wide table) and the page runs off the
      side of a phone. */
@@ -182,123 +127,86 @@
    scrolling away with the hero it sits under. */
 .main-content > .progress-bar {
   position: sticky;
-  top: 56px;
+  top: var(--topbar-h);
   z-index: 90;
 }
 
-/* ── Session Layout ───────────────────────────────────────── */
-.session-wrapper {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
+/* ── Session hero ─────────────────────────────────────────── */
 .session-hero {
-  padding: var(--sp-10) var(--sp-12);
-  border-bottom: 1px solid var(--clr-border);
-  background: var(--clr-surface);
+  padding: var(--sp-8) var(--sp-12) var(--sp-10);
+  background: var(--clr-plate);
 }
 
 .session-hero__breadcrumb {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  font-size: var(--fs-xs);
-  color: var(--clr-text-3);
-  margin-bottom: var(--sp-4);
-  font-weight: 500;
+  font-size: var(--fs-sm);
+  color: var(--clr-text-2);
+  margin-bottom: var(--sp-6);
 }
-
-.session-hero__breadcrumb span { color: var(--clr-accent); }
 
 .session-hero__breadcrumb a {
   padding: var(--sp-1) 0;
+  color: var(--clr-text);
   text-decoration: underline;
-  text-decoration-color: var(--clr-border);
   text-underline-offset: 3px;
-}
-
-.session-hero__breadcrumb a:hover { color: var(--clr-accent); }
-
-.session-hero__eyebrow {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--clr-accent);
-  margin-bottom: var(--sp-3);
 }
 
 .session-hero__title {
   font-size: var(--fs-3xl);
-  font-weight: 700;
-  letter-spacing: -0.5px;
-  color: var(--clr-text);
-  margin-bottom: var(--sp-4);
-  max-width: 720px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: var(--sp-5);
+  max-width: 11em;   /* not ch: that changes size when the font arrives */
 }
 
 .session-hero__subtitle {
-  font-size: var(--fs-md);
-  color: var(--clr-text-2);
-  line-height: var(--lh-loose);
-  max-width: 600px;
+  font-family: var(--font-read);
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  max-width: 34em;
 }
+
+.session-hero code { background: transparent; border-color: color-mix(in srgb, var(--clr-text) 40%, transparent); }
 
 .session-meta {
   display: flex;
   align-items: center;
-  gap: var(--sp-6);
+  gap: var(--sp-2) var(--sp-6);
   margin-top: var(--sp-6);
-  padding-top: var(--sp-5);
-  border-top: 1px solid var(--clr-border);
   flex-wrap: wrap;
 }
 
-.session-meta__item {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-size: var(--fs-xs);
-  color: var(--clr-text-3);
-  font-weight: 500;
-}
+.session-meta__item { font-size: var(--fs-sm); color: var(--clr-text-2); }
 
-/* ── Interactive Stage ────────────────────────────────────── */
+/* ── The lab's frame ──────────────────────────────────────── */
+/* session.css sizes the two panels, wide and stacked. */
 .stage {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  /* the panels, then the explanation strip; the floor stays on the panels */
   grid-template-rows: minmax(var(--panel-h), auto) auto;
-  gap: 0;
-  background: var(--clr-bg);
+  background: var(--clr-surface);
   border-bottom: 1px solid var(--clr-border);
-  min-height: var(--panel-h);
+}
+
+.stage__code-panel,
+.stage__memory-panel {
+  display: flex;
+  flex-direction: column;
+  /* Grid items default to min-width: auto, so one long `white-space: pre` code
+     line used to widen the whole stage past the viewport. Let the panels
+     shrink; the code body scrolls sideways instead. */
+  min-width: 0;
 }
 
 .stage__code-panel {
-  background: #1C2333;
-  color: #CDD6F4;          /* default token colour, so unstyled identifiers stay readable */
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid rgba(255,255,255,0.07);
+  background: var(--clr-code-bg);
+  color: var(--clr-code-fg);   /* so unstyled identifiers stay readable */
 }
 
-.stage__memory-panel {
-  display: flex;
-  flex-direction: column;
-  background: var(--clr-surface);
-}
-
-/* Grid items default to min-width: auto, so one long `white-space: pre` code
-   line used to widen the whole stage past the viewport. The memory panel and
-   the speed control were clipped on phones, and in the two-column layout the
-   memory panel was squeezed to ~260px. Let the panels shrink; the code body
-   scrolls sideways instead. */
-.stage__code-panel,
-.stage__memory-panel {
-  min-width: 0;
-}
+.stage__memory-panel { background: var(--clr-surface); }
 
 .panel-header {
   display: flex;
@@ -306,30 +214,19 @@
   justify-content: space-between;
   padding: var(--sp-3) var(--sp-5);
   border-bottom: 1px solid var(--clr-border);
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
 }
 
 .panel-header--dark {
-  background: #151C2E;
-  border-color: rgba(255,255,255,0.07);
-  color: rgba(255,255,255,0.5);
+  background: var(--clr-code-head);
+  border-color: var(--clr-code-line);
+  color: var(--clr-code-dim);
 }
 
-.panel-body {
-  flex: 1;
-  padding: var(--sp-5);
-  overflow: auto;
-}
-
-/* ── Explanation Strip ────────────────────────────────────── */
+/* ── Explanation strip ────────────────────────────────────── */
 .explanation-strip {
   background: var(--clr-surface);
-  border-bottom: 1px solid var(--clr-border);
-  padding: var(--sp-6) var(--sp-12);
-  min-height: 120px;
   display: flex;
   align-items: flex-start;
   gap: var(--sp-5);
@@ -341,29 +238,27 @@
   height: 36px;
   border-radius: var(--radius-full);
   background: var(--clr-accent);
-  color: white;
+  color: var(--clr-on-accent);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
   font-size: var(--fs-sm);
   font-weight: 600;
-  margin-top: 2px;
 }
 
 .explanation-strip__content h3 {
-  font-family: var(--font-display);
   font-size: var(--fs-lg);
   margin-bottom: var(--sp-2);
 }
 
 .explanation-strip__content p {
-  color: var(--clr-text-2);
+  font-family: var(--font-read);
   font-size: var(--fs-base);
-  line-height: var(--lh-loose);
+  line-height: var(--lh-normal);
 }
 
-/* ── Narrative Content (below stage) ─────────────────────── */
+/* ── The written lesson ───────────────────────────────────── */
 .narrative {
   max-width: var(--content-max);
   margin: 0 auto;
@@ -373,36 +268,29 @@
 
 .narrative h2 {
   font-size: var(--fs-2xl);
-  margin-bottom: var(--sp-5);
-  margin-top: var(--sp-10);
-  letter-spacing: -0.3px;
+  margin: var(--sp-10) 0 var(--sp-5);
 }
 
 .narrative h2:first-child { margin-top: 0; }
 
 .narrative h3 {
-  font-size: var(--fs-xl);
-  margin-bottom: var(--sp-4);
-  margin-top: var(--sp-8);
-  color: var(--clr-text-2);
+  font-size: var(--fs-lg);
+  margin: var(--sp-8) 0 var(--sp-3);
 }
 
 .narrative p {
+  font-family: var(--font-read);
   font-size: var(--fs-md);
   line-height: var(--lh-loose);
-  color: var(--clr-text-2);
   margin-bottom: var(--sp-5);
+  max-width: 34em;   /* about 75 letters a line */
 }
 
-.narrative strong {
-  color: var(--clr-text);
-  font-weight: 600;
-}
+.narrative strong { font-weight: 650; }
 
-/* ── Session Navigation Footer ────────────────────────────── */
+/* ── Session footer ───────────────────────────────────────── */
 .session-footer {
   border-top: 1px solid var(--clr-border);
-  background: var(--clr-surface);
   padding: var(--sp-6) var(--sp-12);
   display: flex;
   align-items: center;
@@ -410,9 +298,8 @@
   gap: var(--sp-4);
 }
 
-/* `.btn` is nowrap + overflow hidden, which silently cut "Session 03: Lists,
-   Dicts & References" down to "Session 03: Lists" once the row got tight. Let
-   the two navigation labels wrap instead. */
+/* `.btn` is nowrap, which cut "Session 03: Lists, Dicts & References" down to
+   "Session 03: Lists" once the row got tight. Let the two labels wrap. */
 .session-footer .btn {
   white-space: normal;
   text-align: center;
@@ -422,107 +309,108 @@
 
 .session-footer__count {
   text-align: center;
-  font-size: var(--fs-xs);
+  font-size: var(--fs-sm);
   color: var(--clr-text-3);
   white-space: nowrap;
 }
 
+.footer {
+  padding: var(--sp-8) var(--sp-6);
+  border-top: 1px solid var(--clr-border);
+  font-size: var(--fs-sm);
+  color: var(--clr-text-2);
+}
+
 /* ── Progress Bar ─────────────────────────────────────────── */
 .progress-bar {
-  height: 3px;
-  background: var(--clr-border);
-  position: relative;
+  height: 4px;
+  background: var(--clr-plate);
+  border-bottom: 1px solid var(--clr-border);
   overflow: hidden;
 }
 
+/* Scaled, not resized: core.js moves it while you scroll, and a transform
+   does not make the browser lay the page out again. */
 .progress-bar__fill {
   height: 100%;
-  background: var(--clr-accent);
-  transition: width var(--dur-slow) var(--ease-out);
+  background: var(--clr-spot);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
 
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 1024px) {
-  .app-shell {
-    grid-template-columns: 240px 1fr;
-  }
-  :root { --sidebar-w: 240px; }
-  .session-hero { padding: var(--sp-8) var(--sp-8); }
+  :root { --sidebar-w: 220px; }
+  .session-hero { padding: var(--sp-8); }
 }
 
 /* Small phones: the topbar is the one strip that cannot wrap, so the
    secondary labels step aside before anything spills off-screen. */
 @media (max-width: 520px) {
-  .topbar { padding: var(--sp-3) var(--sp-4); }
-  .topbar__brand { font-size: var(--fs-base); }
+  .topbar { padding: 0 var(--sp-4); gap: var(--sp-2); }
+  .topbar__actions { gap: 0; }
+  .topbar .btn--sm { padding: var(--sp-1) var(--sp-2); }
   .session-count { display: none; }
-  .topbar__actions { gap: var(--sp-2); }
 }
 
-@media (max-width: 400px) {
-  /* No room for the wordmark at this width. Keep the logo mark. */
-  .topbar__brand { display: none; }
+@media (max-width: 380px) {
+  .topbar__extra { display: none; }              /* GitHub is in the footer too */
+  .menu-toggle + .topbar__home .topbar__brand { display: none; }
 }
 
 @media (max-width: 768px) {
-  .app-shell {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr;
-  }
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
 
   /* Hidden as well as off-screen while closed, so its links drop out of the
      tab order. The visibility change waits for the slide to finish. */
   .sidebar {
     position: fixed;
-    top: 56px;
-    left: -100%;
-    width: min(280px, 86vw);
-    height: calc(100vh - 56px);
-    height: calc(100dvh - 56px);
+    top: var(--topbar-h);
+    left: 0;
+    width: min(300px, 86vw);
+    height: calc(100vh - var(--topbar-h));
+    height: calc(100dvh - var(--topbar-h));
     z-index: 200;
+    border-right: 1.5px solid var(--clr-text);
     visibility: hidden;
-    transition: left var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
-    box-shadow: var(--shadow-xl);
+    transform: translateX(-100%);
+    transition: transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
   }
 
   .sidebar.open {
-    left: 0;
     visibility: visible;
-    transition: left var(--dur-slow) var(--ease-out);
+    transform: none;
+    transition: transform var(--dur-slow) var(--ease-out);
   }
+
+  .sidebar__item { padding-top: 0.6875rem; padding-bottom: 0.6875rem; }
 
   .sidebar-overlay {
     position: fixed;
-    inset: 0;
-    top: 56px;
-    background: rgba(0,0,0,0.3);
+    inset: var(--topbar-h) 0 0;
+    background: color-mix(in srgb, var(--clr-code-head) 55%, transparent);
     z-index: 199;
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-base) var(--ease-out);
   }
 
-  .sidebar-overlay.active {
-    opacity: 1;
-    pointer-events: all;
-  }
+  .sidebar-overlay.active { opacity: 1; pointer-events: auto; }
 
-  .session-hero { padding: var(--sp-6) var(--sp-5); }
-  .session-hero__title { font-size: var(--fs-2xl); }
+  .session-hero { padding: var(--sp-5) var(--sp-5) var(--sp-8); }
+  .session-hero__breadcrumb { margin-bottom: var(--sp-4); }
+  .session-hero__subtitle { font-size: var(--fs-md); }
   .narrative { padding: var(--sp-8) var(--sp-5); }
-  .explanation-strip {
-    padding: var(--sp-5);
-    gap: var(--sp-4);
-  }
+  .narrative h2 { font-size: 1.875rem; }
   .explanation-strip__step-num { width: 30px; height: 30px; font-size: var(--fs-xs); }
   .explanation-strip__content h3 { font-size: var(--fs-md); }
   .session-footer {
-    padding: var(--sp-5) var(--sp-5);
+    padding: var(--sp-5);
     flex-direction: column;
     align-items: stretch;
     gap: var(--sp-3);
   }
-  .session-footer .btn { width: 100%; max-width: none; padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
+  .session-footer .btn { max-width: none; padding-top: var(--sp-3); padding-bottom: var(--sp-3); }
   /* Counter first, then previous, then next. It reads like a page footer. */
   .session-footer [data-role="session-count"] { order: -1; }
 }

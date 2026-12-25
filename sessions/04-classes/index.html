@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <!-- Everything a page needs comes from this site. See SECURITY.md. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Python Classes and Objects: self, __dict__ and the MRO</title>
   <meta name="description" content="What self really is, where attributes live, how bound methods work, why class attributes are shared and how inheritance is just a longer lookup." />
-  <meta name="theme-color" content="#1A6B5C" />
+  <meta name="theme-color" content="#FFE9A3" />
   <link rel="icon" type="image/svg+xml" href="../../assets/images/logo.svg" />
   <link rel="icon" type="image/png" sizes="512x512" href="../../assets/images/icon-512.png" />
   <link rel="apple-touch-icon" href="../../assets/images/apple-touch-icon.png" />
@@ -15,6 +17,12 @@
   <link rel="stylesheet" href="../../assets/css/memory-viz.css" />
   <link rel="stylesheet" href="../../assets/css/animations.css" />
   <link rel="stylesheet" href="../../assets/css/session.css" />
+  <script defer src="../../assets/js/core.js"></script>
+  <script defer src="../../assets/js/syntax.js"></script>
+  <script defer src="../../assets/js/memory-viz.js"></script>
+  <script defer src="../../assets/js/animator.js"></script>
+  <script defer src="session.js"></script>
+  <script src="../../assets/js/theme.js"></script>
   <!-- seo:head -->
   <link rel="canonical" href="https://inboxpraveen.github.io/Py-Internals/sessions/04-classes/" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -30,7 +38,7 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Python Classes and Objects: self, __dict__ and the MRO on Py Internals" />
   <meta property="article:published_time" content="2026-08-15" />
-  <meta property="article:modified_time" content="2026-12-19" />
+  <meta property="article:modified_time" content="2026-12-25" />
   <meta property="article:section" content="Objects" />
   <meta property="article:author" content="https://github.com/inboxpraveen" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -38,7 +46,7 @@
   <meta name="twitter:description" content="What self really is, where attributes live, how bound methods work, why class attributes are shared and how inheritance is just a longer lookup." />
   <meta name="twitter:image" content="https://inboxpraveen.github.io/Py-Internals/assets/images/og/04-classes.png" />
   <link rel="alternate" type="application/atom+xml" title="Py Internals sessions" href="https://inboxpraveen.github.io/Py-Internals/feed.xml" />
-  <link rel="manifest" href="https://inboxpraveen.github.io/Py-Internals/manifest.webmanifest" />
+  <link rel="manifest" href="../../manifest.webmanifest" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -74,7 +82,7 @@
         ]
       },
       "datePublished": "2026-08-15",
-      "dateModified": "2026-12-19",
+      "dateModified": "2026-12-25",
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "license": "https://creativecommons.org/licenses/by-sa/4.0/",
@@ -137,102 +145,41 @@
     </button>
     <a href="../../index.html" class="topbar__home" aria-label="Py Internals home">
       <img class="topbar__logo-mark" src="../../assets/images/logo.svg" alt="" width="32" height="32">
-      <span class="topbar__brand">Py<span>Internals</span></span>
+      <span class="topbar__brand">Py Internals</span>
     </a>
   </div>
   <div class="topbar__actions">
-    <a href="../../glossary.html" class="btn btn--ghost btn--sm">Glossary</a>
     <span class="session-count" data-role="session-count">Session 04 of 10</span>
+    <a href="../../glossary.html" class="btn btn--ghost btn--sm">Glossary</a>
+    <button class="theme-toggle" type="button" aria-label="Night colours" aria-pressed="false">
+      <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7 7 0 1 0 8.7 8.7z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.3 4.3l1.1 1.1M14.6 14.6l1.1 1.1M15.7 4.3l-1.1 1.1M5.4 14.6l-1.1 1.1"/></svg>
+    </button>
   </div>
 </header>
 
 <div class="sidebar-overlay"></div>
 
-<div class="app-shell" style="grid-template-rows:unset">
+<div class="app-shell">
   <aside class="sidebar" aria-label="Session sections">
     <div class="sidebar__section">
       <div class="sidebar__label">Session 04</div>
-      <a href="#intro" class="sidebar__item active">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="9" cy="9" r="7"/><path d="M9 6v4l2 2"/>
-        </svg>
-        Introduction
-      </a>
-      <a href="#demo-basic" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M2 9h14M9 2v14"/>
-        </svg>
-        Interactive Lab
-      </a>
-      <a href="#self" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="9" cy="6" r="2.5"/><path d="M4 15a5 5 0 0110 0"/>
-        </svg>
-        self &amp; __init__
-      </a>
-      <a href="#lookup" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="8" cy="8" r="4.5"/><path d="M11.5 11.5L15 15"/>
-        </svg>
-        Attribute lookup
-      </a>
-      <a href="#methods" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M7.5 10.5l3-3"/><path d="M10 5.5l1-1a2.8 2.8 0 014 4l-1 1"/><path d="M8 12.5l-1 1a2.8 2.8 0 01-4-4l1-1"/>
-        </svg>
-        Bound methods
-      </a>
-      <a href="#lookup-class" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 12V6.5M6.5 9L9 6.5l2.5 2.5"/>
-        </svg>
-        type &amp; __new__
-      </a>
-      <a href="#inherit" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="9" cy="4" r="1.8"/><circle cx="4.5" cy="14" r="1.8"/><circle cx="13.5" cy="14" r="1.8"/><path d="M9 5.8v3.4M4.5 12.2V9.2h9v3"/>
-        </svg>
-        Inheritance
-      </a>
-      <a href="#mistakes" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M9 2.8l6.5 11.4H2.5z"/><path d="M9 7.2v3.2M9 12.4h.01"/>
-        </svg>
-        Common mistakes
-      </a>
-      <a href="#quiz" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <circle cx="9" cy="9" r="7"/><path d="M7 7a2 2 0 113 1.7V10"/><path d="M9 13h.01"/>
-        </svg>
-        Check yourself
-      </a>
+      <a href="#intro" class="sidebar__item active">Introduction</a>
+      <a href="#demo-basic" class="sidebar__item">Interactive lab</a>
+      <a href="#self" class="sidebar__item">self &amp; __init__</a>
+      <a href="#lookup" class="sidebar__item">Attribute lookup</a>
+      <a href="#methods" class="sidebar__item">Bound methods</a>
+      <a href="#lookup-class" class="sidebar__item">type &amp; __new__</a>
+      <a href="#inherit" class="sidebar__item">Inheritance</a>
+      <a href="#mistakes" class="sidebar__item">Common mistakes</a>
+      <a href="#quiz" class="sidebar__item">Check yourself</a>
     </div>
     <div class="sidebar__section">
       <div class="sidebar__label">Course</div>
-      <a href="../03-lists-dicts/" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M11 5l-4 4 4 4"/>
-        </svg>
-        Previous Session
-      </a>
-      <a href="../05-iterators/" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M7 5l4 4-4 4"/>
-        </svg>
-        Next Session
-      </a>
-      <a href="../../glossary.html" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M4 3h8a2 2 0 012 2v10H6a2 2 0 01-2-2z"/><path d="M4 13h10"/>
-        </svg>
-        Glossary
-      </a>
-      <a href="../../index.html" class="sidebar__item">
-        <svg aria-hidden="true" class="sidebar__item-icon" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M3 9L9 3l6 6M5 7v8h8V7"/>
-        </svg>
-        All Sessions
-      </a>
+      <a href="../03-lists-dicts/" class="sidebar__item">Previous session</a>
+      <a href="../05-iterators/" class="sidebar__item">Next session</a>
+      <a href="../../glossary.html" class="sidebar__item">Glossary</a>
+      <a href="../../index.html" class="sidebar__item">All sessions</a>
     </div>
   </aside>
 
@@ -243,7 +190,6 @@
         <span>›</span>
         Session 04
       </div>
-      <div class="session-hero__eyebrow">Objects · Session 04</div>
       <h1 class="session-hero__title">Classes &amp; Objects</h1>
       <p class="session-hero__subtitle">
         Think of a class as a recipe and an instance as one cake. <code>self</code> means "this cake". This session shows where the ingredients live and where the instructions live.
@@ -255,7 +201,7 @@
       </div>
     </div>
 
-    <div class="progress-bar"><div class="progress-bar__fill" id="readProgress" style="width:0%"></div></div>
+    <div class="progress-bar"><div class="progress-bar__fill" id="readProgress"></div></div>
 
     <section class="learning-overview">
       <div class="learning-card">
@@ -324,14 +270,7 @@
 
       <div class="stage" id="stage">
         <div class="stage__code-panel">
-          <div class="panel-header panel-header--dark">
-            <span>python</span>
-            <div style="display:flex;align-items:center;gap:6px" aria-hidden="true">
-              <div class="code-block__dot"></div>
-              <div class="code-block__dot"></div>
-              <div class="code-block__dot"></div>
-            </div>
-          </div>
+          <div class="panel-header panel-header--dark">Python</div>
           <div class="code-panel-body" id="codePanel"></div>
           <div class="step-track" data-role="step-track" id="stepTrack" role="group" aria-label="Jump to a step"></div>
           <div class="playback-controls" id="controls">
@@ -367,14 +306,12 @@
             </div>
           </div>
         </div>
-        <div class="stage__memory-panel">
+        <div class="stage__memory-panel mem-shell">
           <div class="panel-header">
-            <span style="color:var(--clr-text-3)">Memory</span>
-            <div style="display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--clr-text-3)">
-              <span style="display:inline-block;width:8px;height:8px;background:var(--clr-mem-stack);border-radius:2px;opacity:.6"></span>
-              stack
-              <span style="display:inline-block;width:8px;height:8px;background:var(--clr-mem-heap);border-radius:2px;opacity:.6;margin-left:4px"></span>
-              heap
+            <span>Memory</span>
+            <div class="panel-key">
+              <span class="mem-legend__swatch mem-legend__swatch--stack"></span>stack
+              <span class="mem-legend__swatch mem-legend__swatch--heap"></span>heap
             </div>
           </div>
           <div class="mem-panel-body" id="memPanel">
@@ -384,8 +321,8 @@
         <div class="explanation-strip" aria-live="polite">
           <div class="explanation-strip__step-num" id="stepNum">1</div>
           <div class="explanation-strip__content">
-            <h3 id="stepTitle" class="explanation-text">Initial state: only the global frame</h3>
-            <p id="stepDesc" class="explanation-text">Press Play or use Next to watch a class become an instance.</p>
+            <h3 id="stepTitle">Initial state: only the global frame</h3>
+            <p id="stepDesc">Press Play or use Next to watch a class become an instance.</p>
           </div>
         </div>
       </div>
@@ -479,7 +416,7 @@
           the function and the instance. Calling it supplies <code>self</code> automatically.
         </p>
 
-        <div style="overflow-x:auto">
+        <div class="scroll-x">
           <table class="comparison-table">
             <thead>
               <tr>
@@ -758,10 +695,5 @@
   </main>
 </div>
 
-<script src="../../assets/js/core.js"></script>
-<script src="../../assets/js/syntax.js"></script>
-<script src="../../assets/js/memory-viz.js"></script>
-<script src="../../assets/js/animator.js"></script>
-<script src="session.js"></script>
 </body>
 </html>

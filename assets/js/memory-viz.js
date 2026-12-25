@@ -3,7 +3,6 @@
    Renders Python's memory model:
    - Named bindings (stack / namespace)
    - Heap objects with id(), type, value, refcount
-   - Reference arrows (SVG)
    - Mutations, rebindings, GC pending states
    ============================================================ */
 
@@ -132,6 +131,7 @@ PJ.MemoryViz = class {
       this._moreFrame = 0;
       const box = this._container;
       this._more.hidden = box.scrollHeight - box.clientHeight - box.scrollTop < 24;
+      PJ.Core.markScrollable(box, 'Memory diagram');
     });
   }
 
@@ -225,13 +225,7 @@ PJ.MemoryViz = class {
 
     const label = document.createElement('div');
     label.className = 'mem-section-label';
-    label.innerHTML = `
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="color:var(--clr-mem-stack);opacity:.7">
-        <rect x="1" y="3" width="10" height="7" rx="1.5" opacity=".4"/>
-        <rect x="3" y="1" width="6" height="3" rx="1"/>
-      </svg>
-      Call Stack
-    `;
+    label.textContent = 'Call stack';
     section.appendChild(label);
 
     const displayFrames = [...frames].reverse();
@@ -262,13 +256,7 @@ PJ.MemoryViz = class {
 
     const label = document.createElement('div');
     label.className = 'mem-section-label';
-    label.innerHTML = `
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="color:var(--clr-mem-stack);opacity:.7">
-        <rect x="1" y="3" width="10" height="7" rx="1.5" opacity=".4"/>
-        <rect x="3" y="1" width="6" height="3" rx="1"/>
-      </svg>
-      Namespace
-    `;
+    label.textContent = 'Namespace';
     section.appendChild(label);
 
     section.appendChild(this._renderFrameElement(frame, highlight));
@@ -282,7 +270,7 @@ PJ.MemoryViz = class {
     const header = document.createElement('div');
     header.className = 'mem-frame__header';
     header.innerHTML = `
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="color:var(--clr-mem-stack)">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
         <rect x="1" y="1" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
         <path d="M4 4h4M4 6h3M4 8h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
       </svg>
@@ -293,7 +281,7 @@ PJ.MemoryViz = class {
 
     if (!frame.vars || frame.vars.length === 0) {
       const empty = document.createElement('div');
-      empty.style.cssText = 'padding:12px 16px;font-size:var(--fs-xs);color:var(--clr-text-3);font-style:italic';
+      empty.className = 'mem-frame__empty';
       // A frame being torn down has no future; "yet" would promise one.
       empty.textContent = frame.state === 'unwinding' ? '(locals discarded)' : '(no variables yet)';
       frameEl.appendChild(empty);
@@ -358,13 +346,7 @@ PJ.MemoryViz = class {
 
     const label = document.createElement('div');
     label.className = 'mem-section-label';
-    label.innerHTML = `
-      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="color:var(--clr-mem-heap);opacity:.7">
-        <ellipse cx="6" cy="4" rx="5" ry="2.5" opacity=".4"/>
-        <path d="M1 4v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V4" fill="none" stroke="currentColor" stroke-width="1.2"/>
-      </svg>
-      Heap Objects
-    `;
+    label.textContent = 'Heap objects';
     section.appendChild(label);
 
     heap.forEach(obj => {
@@ -381,7 +363,7 @@ PJ.MemoryViz = class {
     el.dataset.obj = obj.id;
     el.classList.add(obj.mutable ? 'mutable' : 'immutable');
 
-    if (obj.state === 'new')     el.classList.add('new-obj', 'mem-appear');
+    if (obj.state === 'new')     el.classList.add('new-obj');
     if (obj.state === 'gc')      el.classList.add('gc-pending');
     if (obj.state === 'mutated') el.classList.add('mutated');
     if (highlight.includes(obj.id)) el.classList.add('id-match-highlight');
@@ -521,19 +503,11 @@ PJ.MemoryViz = class {
     // learner must be able to tell "this slot holds a string" from "this slot
     // refers to another box on this panel" at a glance.
     if (type === 'ref')   return `<span class="mem-ref-inline">${String(value).replace(/-&gt;/g, '→')}</span>`;
-    if (type === 'str')   return `<span style="color:var(--clr-type-str)">'${value}'</span>`;
-    if (type === 'int')   return `<span style="color:var(--clr-type-int)">${value}</span>`;
-    if (type === 'float') return `<span style="color:var(--clr-type-float)">${value}</span>`;
-    if (type === 'bool')  return `<span style="color:var(--clr-type-bool)">${value ? 'True' : 'False'}</span>`;
-    if (type === 'none')  return `<span style="color:var(--clr-type-none)">None</span>`;
-    if (type === 'function') return `<span style="color:var(--clr-type-function)">${value}</span>`;
-    if (type === 'class')    return `<span style="color:var(--clr-type-class)">${value}</span>`;
-    if (type === 'instance') return `<span style="color:var(--clr-type-instance)">${value}</span>`;
-    if (type === 'method')   return `<span style="color:var(--clr-type-method)">${value}</span>`;
-    if (type === 'generator')return `<span style="color:var(--clr-type-generator)">${value}</span>`;
-    if (type === 'iterator') return `<span style="color:var(--clr-type-iterator)">${value}</span>`;
-    if (type === 'coroutine')return `<span style="color:var(--clr-type-coroutine)">${value}</span>`;
-    return `<span>${value}</span>`;
+    const shown = type === 'str' ? `'${value}'`
+      : type === 'bool' ? (value ? 'True' : 'False')
+      : type === 'none' ? 'None'
+      : value;
+    return `<span class="val val--${type}">${shown}</span>`;
   }
 
   // ── Helper: type chip element ─────────────────────────────
@@ -552,8 +526,4 @@ PJ.MemoryViz = class {
     return el;
   }
 
-  // ── Clear ─────────────────────────────────────────────────
-  clear() {
-    if (this._container) this._container.innerHTML = '';
-  }
 };
