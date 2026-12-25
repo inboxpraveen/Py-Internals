@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /*
- * Sanity checks for every session's demo data. Needs node and nothing else.
+ * Sanity checks for every session's demo data and every page. Needs node and
+ * nothing else.
  *
  *   node tools/check_sessions.js              all sessions
  *   node tools/check_sessions.js 09-modules   just one
@@ -16,6 +17,12 @@
  *   - small ints (-5 to 256) are drawn with refcount "∞" and never as gc
  *   - a pointer label is not typed as a str, which would draw it in quotes
  *   - the step count is between 5 and 10 (warning only)
+ *
+ * And per page, when no session is named:
+ *   - it carries the same content security policy as the others
+ *   - it has nothing that policy would block: inline scripts, styles, handlers
+ *     or files from another host
+ *   - every file it loads and every page it links to exists in the repo
  */
 const fs = require('fs');
 const path = require('path');
@@ -90,7 +97,37 @@ for (const folder of folders) {
   }
 }
 
+if (!only) {
+  const site = path.resolve(root, '..');
+  const pages = ['index.html', 'glossary.html', '404.html', ...folders.map(f => `sessions/${f}/index.html`)];
+  const policies = new Set();
+  console.log('\npages');
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(site, page), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const policy = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)"/);
+    if (policy) policies.add(policy[1]); else fail(page, 'has no content security policy');
+
+    for (const [tag] of html.matchAll(/<[a-z][^>]*>/gi)) {
+      if (/^<style\b|\s(style|on[a-z]+)=/i.test(tag)) fail(page, `inline style or handler: ${tag.slice(0, 80)}`);
+      if (/^<script\b/i.test(tag) && !/\ssrc=|application\/ld\+json/.test(tag)) fail(page, 'inline script');
+
+      const [, url] = tag.match(/\s(?:src|href)="([^"#?]+)/) || [];
+      if (!url) continue;
+      if (/^[a-z]+:|^\/\//i.test(url)) {
+        const loads = !/^<(a|link rel="(canonical|alternate|license|author|me))\b/i.test(tag);
+        if (loads) fail(page, `loads a file from another host: ${url}`);
+        continue;
+      }
+      const target = url.startsWith('/Py-Internals/')
+        ? path.join(site, url.slice('/Py-Internals/'.length))
+        : path.resolve(site, path.dirname(page), url);
+      if (!fs.existsSync(target)) fail(page, `points at a missing file: ${url}`);
+    }
+  }
+  if (policies.size > 1) fail('pages', 'do not all carry the same content security policy');
+}
+
 console.log(bad
   ? `\nFAILED: ${bad} problem(s), ${warned} warning(s)`
-  : `\nOK: ${folders.length} session(s) clean, ${warned} warning(s)`);
+  : `\nOK: ${folders.length} session(s)${only ? '' : ' and every page'} clean, ${warned} warning(s)`);
 process.exit(bad ? 1 : 0);
