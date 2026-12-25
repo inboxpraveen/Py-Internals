@@ -937,6 +937,8 @@ kbd {
   margin-top: 4px;
 }
 
+.session-card__status:empty { display: none; }
+
 .session-card__status.is-done {
   background: #EDFCF5;
   color: #1A8A4A;

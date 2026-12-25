@@ -82,6 +82,8 @@ PJ.Animator = class {
       reset: () => this.reset(),
       speed: (e) => { this.speed = parseInt(e.target.value, 10); },
       key:   (e) => this._handleKey(e),
+      // A hidden tab would play on and leave the reader several steps ahead.
+      hide:  () => { if (document.hidden) this.pause(); },
     };
 
     this._els.playBtn?.addEventListener('click',  this._handlers.play);
@@ -90,6 +92,7 @@ PJ.Animator = class {
     this._els.resetBtn?.addEventListener('click', this._handlers.reset);
     this._els.speedSel?.addEventListener('change', this._handlers.speed);
     document.addEventListener('keydown', this._handlers.key);
+    document.addEventListener('visibilitychange', this._handlers.hide);
 
     // Build step track dots
     this._buildTrack();
@@ -211,6 +214,7 @@ PJ.Animator = class {
       this._els.resetBtn?.removeEventListener('click', this._handlers.reset);
       this._els.speedSel?.removeEventListener('change', this._handlers.speed);
       document.removeEventListener('keydown', this._handlers.key);
+      document.removeEventListener('visibilitychange', this._handlers.hide);
       this._handlers = null;
     }
     if (PJ.Animator._active === this) PJ.Animator._active = null;
