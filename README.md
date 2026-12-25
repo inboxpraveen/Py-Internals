@@ -50,7 +50,7 @@ That gap, between using a tool and understanding it, is where bugs hide. It is w
 - **Written explanations** next to every lab, so each session also reads as an article.
 - **Works on a phone.** The layout is checked down to 320 pixels wide.
 - **Day and night.** It follows your system, and a switch in the top bar remembers your choice.
-- **Built for the keyboard and screen readers.** Every step of every demo is checked against the WCAG AA rules that a tool can test, in both colour schemes.
+- **Built for the keyboard and screen readers.** Every control has a label and a visible focus ring. For the December 2026 redesign, every step of every demo was run through an automated WCAG AA check in both colour schemes.
 - **Progress saved on your device.** Finished sessions are remembered in `localStorage`. Nothing is sent anywhere.
 
 ## Course content
@@ -137,7 +137,7 @@ Then open <http://localhost:8000>.
 
 Opening the files straight from disk mostly works, but a local server keeps the browser cache and the `localStorage` origin behaving the way they will in production.
 
-To check a change, run `node tools/check_sessions.js` (GitHub runs it on every pull request too). To regenerate the head tags, sitemap, feed and `llms` files after adding or retitling a page, run `python tools/build_seo.py` (it needs Python 3.10+, Pillow and node, see [CONTRIBUTING.md](CONTRIBUTING.md)).
+To check a change, run `node tools/check_sessions.js` (GitHub runs it on every pull request too). To regenerate the head tags, sitemap, feed and `llms` files after adding or retitling a page, run `python tools/build_seo.py` (it needs Python 3.10+, node and the packages in `tools/requirements.txt`, see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Project structure
 
@@ -155,7 +155,7 @@ Py-Internals/
 │
 ├── assets/
 │   ├── css/                   base, layout, components, memory-viz, animations, session, pages
-│   ├── js/                    core, animator, memory-viz, syntax (the PJ namespace), theme, home
+│   ├── js/                    core, animator, memory-viz, syntax (the PJ namespace), theme, home, glossary
 │   ├── fonts/                 Anek Latin, Newsreader and JetBrains Mono (woff2) with their OFL license texts
 │   └── images/                logo, banner, architecture diagram, screenshots, og/ share cards
 │

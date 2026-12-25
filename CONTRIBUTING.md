@@ -48,7 +48,7 @@ The same two checks run on GitHub for every pull request. Then do the ones a scr
 | Area | Path | Notes |
 | --- | --- | --- |
 | Sessions | `sessions/NN-topic/` | `index.html` is the page, `session.js` holds the demos |
-| Shared engine | `assets/js/` | `core.js`, `animator.js`, `memory-viz.js`, `syntax.js`, plus `theme.js` (day and night) and `home.js` |
+| Shared engine | `assets/js/` | `core.js`, `animator.js`, `memory-viz.js`, `syntax.js`, plus `theme.js` (day and night), `home.js` and `glossary.js` |
 | Shared styles | `assets/css/` | Driven by the tokens in `base.css` |
 | Glossary | `glossary.html` | One entry per term, linked from the sessions |
 | Generated files | `sitemap.xml`, `feed.xml`, `llms*.txt`, `assets/images/og/` | Written by `tools/build_seo.py`. Do not edit by hand |

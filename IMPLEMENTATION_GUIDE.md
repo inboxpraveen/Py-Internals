@@ -53,7 +53,8 @@ Py-Internals/
 │       ├── memory-viz.js       ← Renders memory snapshots to DOM
 │       ├── syntax.js           ← Python syntax highlighter + line tools
 │       ├── theme.js            ← Day and night: runs before the first paint, owns the switch
-│       └── home.js             ← The five-line lab on the homepage
+│       ├── home.js             ← The five-line lab on the homepage
+│       └── glossary.js         ← Glossary search and links to one term
 │
 └── sessions/
     ├── 01-variables/
@@ -665,7 +666,9 @@ new page first so the script has somewhere to write; a page without the
 markers gets no meta tags. The fonts are served from `assets/fonts/` through
 `base.css`, so a new page needs no font links. Commit what it generates; the
 live site needs no build step.
-Pillow and node must be installed.
+It needs node and the packages in `tools/requirements.txt`. Without fonttools
+and brotli the cards fall back to whatever fonts the system has, so do not
+commit cards drawn that way.
 
 Only the publish date lives in the table. The modified date on each page (and
 in the sitemap and feed) is read from git: the last commit that changed the

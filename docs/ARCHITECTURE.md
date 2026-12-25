@@ -67,7 +67,7 @@ Three `localStorage` keys, two written by `core.js` and one by `theme.js`. Every
 
 A second tab picks up the first two as they change, so finishing a session in one tab never undoes what another tab saved.
 
-There are no cookies, no accounts and no analytics, and no page asks another site for anything. A content security policy in every page makes the browser hold to that. The fonts (Anek Latin, Newsreader, JetBrains Mono, under the SIL Open Font License) are served from `assets/fonts/`, cut down to the characters the course uses. `base.css` also adjusts the system fonts shown while they load to the same widths, so the text does not jump when they arrive.
+There are no cookies, no accounts and no analytics, and no page asks another site for anything. A content security policy in every page makes the browser hold to that. The fonts (Anek Latin, Newsreader, JetBrains Mono, under the SIL Open Font License) are served from `assets/fonts/`, cut down to the characters the course uses. `base.css` also adjusts the system fonts shown while they load to nearly the same widths, so the text barely moves when they arrive.
 
 ### Styles
 
